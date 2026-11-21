@@ -167,17 +167,21 @@ function RatingForm({
             <fieldset key={c.key} className="kj-stars">
               <legend>
                 {c.name} (×{c.weight})
+                <span className="kj-stars__value" aria-hidden="true">
+                  {value(c.key)} / 5
+                </span>
               </legend>
               {[1, 2, 3, 4, 5].map((n) => (
-                <label key={n}>
+                <label key={n} className={n <= value(c.key) ? 'is-on' : undefined}>
                   <input
                     type="radio"
+                    className="visually-hidden"
                     name={`${submission.id}-${c.key}`}
                     value={n}
                     checked={value(c.key) === n}
                     onChange={() => setScores((s) => ({ ...s, [c.key]: n }))}
                   />
-                  {'★'.repeat(n)}
+                  <span aria-hidden="true">★</span>
                   <span className="visually-hidden">
                     {n} of 5 for {c.name}
                   </span>
