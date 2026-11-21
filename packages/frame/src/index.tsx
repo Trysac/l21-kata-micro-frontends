@@ -134,10 +134,10 @@ export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
           />
           <TextField
             label="Handle"
-            hint="3–32 lowercase letters, digits or hyphens. The same handle and role give back the same account."
+            hint="3–32 characters: lowercase letters, digits or hyphens. The same handle and role give back the same account."
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
-            pattern="[a-z0-9][a-z0-9-]{1,30}[a-z0-9]"
+            pattern="[a-z0-9][a-z0-9-]{2,31}"
             required
           />
           {error ? <Alert tone="error">{error}</Alert> : null}

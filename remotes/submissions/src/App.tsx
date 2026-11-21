@@ -4,7 +4,7 @@
  * core: the form only explains it).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { createApi, problemMessage, type Jam, type Submission } from '@katajam/api-client';
+import { allPages, createApi, problemMessage, type Jam, type Submission } from '@katajam/api-client';
 import { Alert, Badge, Button, Card, Checkbox, Loading, PageTitle, TextArea, TextField, useAsync } from '@katajam/ds';
 import { myTeam, routePath, type MountContext } from '@katajam/platform';
 
@@ -20,9 +20,12 @@ export default function SubmissionsApp({ ctx }: { ctx: MountContext }) {
   const state = useAsync<Loaded>(async () => {
     const jam = await api.GET('/api/v1/jams/{slug}', { params: { path: { slug } } });
     if (jam.error) throw jam.error;
-    const list = await api.GET('/api/v1/jams/{slug}/submissions', { params: { path: { slug }, query: { limit: 200 } } });
-    if (list.error) throw list.error;
-    return { jam: jam.data, mine: list.data.data.find((s) => s.teamId === teamId) ?? null };
+    const submissions = await allPages(async (cursor) => {
+      const r = await api.GET('/api/v1/jams/{slug}/submissions', { params: { path: { slug }, query: { limit: 100, ...(cursor ? { cursor } : {}) } } });
+      if (r.error) throw r.error;
+      return r.data;
+    });
+    return { jam: jam.data, mine: submissions.find((s) => s.teamId === teamId) ?? null };
   }, [slug, teamId]);
 
   return (

@@ -47,6 +47,25 @@ export function createApi(opts: ClientOptions) {
 
 export type Api = ReturnType<typeof createApi>;
 
+/**
+ * Every item of a cursor-paginated list (u052 client side): follows `nextCursor` until it is null,
+ * with a page cap so a misbehaving server cannot loop forever.
+ */
+export async function allPages<T>(
+  page: (cursor: string | undefined) => Promise<{ data: T[]; nextCursor: string | null }>,
+  maxPages = 50,
+): Promise<T[]> {
+  const out: T[] = [];
+  let cursor: string | undefined;
+  for (let i = 0; i < maxPages; i++) {
+    const r = await page(cursor);
+    out.push(...r.data);
+    if (!r.nextCursor) return out;
+    cursor = r.nextCursor;
+  }
+  return out;
+}
+
 /** A readable message from an error body (problem+json) or anything else. */
 export function problemMessage(error: unknown, fallback = 'Something went wrong.'): string {
   const p = error as Partial<Problem> | null;

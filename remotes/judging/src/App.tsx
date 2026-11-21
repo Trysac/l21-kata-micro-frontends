@@ -5,7 +5,7 @@
  * enforces I6 (no self-rating, conflicts, one rating per pair); the UI shows its answers.
  */
 import { useState } from 'react';
-import { createApi, problemMessage, type Jam, type Submission } from '@katajam/api-client';
+import { allPages, createApi, problemMessage, type Jam, type Submission } from '@katajam/api-client';
 import { Alert, Badge, Button, Card, Loading, PageTitle, SelectField, useAsync } from '@katajam/ds';
 import { routePath, type MountContext } from '@katajam/platform';
 
@@ -22,9 +22,12 @@ export default function JudgingApp({ ctx }: { ctx: MountContext }) {
   const state = useAsync(async () => {
     const jam = await api.GET('/api/v1/jams/{slug}', { params: { path: { slug } } });
     if (jam.error) throw jam.error;
-    const list = await api.GET('/api/v1/jams/{slug}/submissions', { params: { path: { slug }, query: { limit: 200 } } });
-    if (list.error) throw list.error;
-    return { jam: jam.data, submissions: list.data.data };
+    const submissions = await allPages(async (cursor) => {
+      const r = await api.GET('/api/v1/jams/{slug}/submissions', { params: { path: { slug }, query: { limit: 100, ...(cursor ? { cursor } : {}) } } });
+      if (r.error) throw r.error;
+      return r.data;
+    });
+    return { jam: jam.data, submissions };
   }, [slug, ctx.session?.token]);
   const [selected, setSelected] = useState<string | null>(null);
 
