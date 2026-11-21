@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by `make setup` / `pnpm setup:hooks` (git config core.hooksPath .githooks).
+# Blocks the push when local validation fails (portfolio protocol §3.4).
+echo "pre-push: running pnpm run ci" >&2
+corepack pnpm run ci || { echo "pre-push: pnpm run ci failed, push blocked" >&2; exit 1; }

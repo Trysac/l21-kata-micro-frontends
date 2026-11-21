@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofolio.pages.dev/schema/v1/portfolio.schema.json",
+  "title": "Portfolio manifest (portfolio.yaml)",
+  "description": "Manifest published by each project repository and aggregated by the Portfolio Hub. Doc 06 §6.1 plus the commercial sheet (doc 00 §5.10) and the mesh block (doc 06 §6 bis).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "tagline",
+    "type",
+    "domains",
+    "status",
+    "period",
+    "role",
+    "stack",
+    "links",
+    "problem",
+    "visibility"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "Schema version this manifest conforms to. Bumped with migrations."
+    },
+    "id": {
+      "$ref": "#/$defs/slug",
+      "description": "Stable technical identifier; usually the repository name."
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "tagline": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "description": "Logline shown on the poster. At most 12 words (enforced by the validator)."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "enterprise-ai-system",
+        "agentic-workflow",
+        "application",
+        "developer-tool",
+        "data-ml",
+        "game",
+        "creative-tech",
+        "experiment",
+        "writing-talk"
+      ],
+      "description": "Taxonomy from doc 06 §6.2; decides which card the hub renders."
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["idea", "prototype", "beta", "production-ready", "archived"]
+    },
+    "featured": { "type": "boolean", "default": false },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start"],
+      "properties": {
+        "start": { "$ref": "#/$defs/yearMonth" },
+        "end": { "oneOf": [{ "$ref": "#/$defs/yearMonth" }, { "type": "null" }] }
+      }
+    },
+    "role": { "type": "string", "minLength": 3, "maxLength": 80 },
+    "stack": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/techSlug" }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["video", "caseStudy"],
+      "properties": {
+        "repo": { "$ref": "#/$defs/httpsUrl" },
+        "demo": { "oneOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }] },
+        "video": {
+          "oneOf": [{ "$ref": "#/$defs/httpsUrl" }, { "type": "null" }],
+          "description": "Must be null until program phase F7 produces the video."
+        },
+        "docs": { "$ref": "#/$defs/httpsUrl" },
+        "play": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["platform", "url"],
+          "description": "Playable or runnable build on an external platform (e.g. itch.io); the site names the platform on the button.",
+          "properties": {
+            "platform": { "type": "string", "minLength": 2, "maxLength": 30 },
+            "url": { "$ref": "#/$defs/httpsUrl" }
+          }
+        },
+        "caseStudy": {
+          "oneOf": [{ "const": "hub" }, { "$ref": "#/$defs/httpsUrl" }],
+          "description": "\"hub\" when the long case study lives in the Portfolio Hub."
+        }
+      }
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600,
+      "description": "Business problem with a figure or an explicit assumption."
+    },
+    "outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": { "type": "string", "minLength": 5, "maxLength": 200 }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceRef" }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cover": { "$ref": "#/$defs/relativePath" },
+        "gallery": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/relativePath" } }
+      }
+    },
+    "highlights": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/slug" }
+    },
+    "learnings": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 10, "maxLength": 300 },
+      "description": "What the project taught; required for private-summary entries."
+    },
+    "visibility": {
+      "type": "string",
+      "enum": ["public", "private", "private-summary"],
+      "description": "public: open repository. private: private repository shown through its sheet and demo, no code link. private-summary: sheet with description, learnings and stack, no code."
+    },
+    "draft": {
+      "type": "boolean",
+      "default": false,
+      "description": "Content drafted by the author's agent and pending the author's review; the site labels it"
+    },
+    "commercial": { "$ref": "#/$defs/commercial" },
+    "mesh": { "$ref": "mesh.schema.json#/$defs/manifestMesh" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "visibility": { "const": "public" } }, "required": ["visibility"] },
+      "then": {
+        "type": "object",
+        "required": ["outcomes"],
+        "properties": { "links": { "type": "object", "required": ["repo"] } }
+      }
+    },
+    {
+      "if": { "properties": { "visibility": { "const": "private" } }, "required": ["visibility"] },
+      "then": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "object",
+            "not": { "type": "object", "required": ["repo"] },
+            "errorMessage": "private entries must not expose a repository link"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "visibility": { "const": "private-summary" } },
+        "required": ["visibility"]
+      },
+      "then": {
+        "type": "object",
+        "required": ["learnings"],
+        "properties": {
+          "links": {
+            "type": "object",
+            "not": { "type": "object", "required": ["repo"] },
+            "errorMessage": "private-summary entries must not expose a repository link"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "techSlug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.+#-]*$",
+      "minLength": 1,
+      "maxLength": 40,
+      "description": "Lower-case technology name, e.g. python, spring-boot, c++, .net"
+    },
+    "yearMonth": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" },
+    "httpsUrl": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "relativePath": {
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+$",
+      "description": "Path relative to the repository root; no leading slash, no .."
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["eval", "load", "lighthouse", "dashboard-screenshot", "sbom", "other"]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Release asset path (releases/latest/...) or repository-relative path."
+        },
+        "date": { "type": "string", "format": "date" }
+      }
+    },
+    "commercial": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Commercial sheet fields (doc 00 §5.10, doc 06 §8 bis.2). Names are provisional until validated.",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "nameValidated": { "type": "boolean", "default": false },
+        "elevatorPitch": { "type": "string", "minLength": 20, "maxLength": 400 },
+        "proofs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": { "type": "string", "minLength": 5, "maxLength": 200 }
+        },
+        "audience": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "differentiator": { "type": "string", "minLength": 10, "maxLength": 200 },
+        "hook": { "type": "string", "minLength": 10, "maxLength": 200 },
+        "keywords": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2, "maxLength": 40 }
+        },
+        "cover": { "$ref": "#/$defs/relativePath" }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$comment": "Published versions per remote (desired state of dist/registry/remotes.json). Each version is built from source; env sets the UI variant of older versions. tools/publish-remote.ts updates one remote without rebuilding the shell.",
+  "remotes": {
+    "jams": { "stable": "1.4.0" },
+    "teams": { "stable": "1.0.0" },
+    "submissions": { "stable": "1.1.0" },
+    "judging": {
+      "stable": "1.0.0",
+      "canary": { "version": "2.0.0", "percent": 20 },
+      "env": { "1.0.0": { "JUDGING_UI": "select" }, "2.0.0": { "JUDGING_UI": "stars" } }
+    },
+    "leaderboard": { "stable": "1.0.0" }
+  }
+}

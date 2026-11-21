@@ -1,0 +1,47 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local evidence drafts
+evidence/local/
+
+# Node / Astro
+node_modules/
+dist/
+dist-*/
+.astro/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.lighthouseci/
+tests/e2e/__screenshots__/**/*-actual.png
+tests/e2e/__screenshots__/**/*-diff.png
+.cache/
+.tools/
+
+# Generated demo assets (scripts/build-assets.ts)
+src/assets/generated/
+public/generated/
+.store-demo
+public/admin/
+
+# Generated
+apps/site/src/assets/generated/
+apps/site/public/og.png
+.cache/
+.tools/
+apps/after-cafe/images/
+
+# Component npm build output
+packages/xr-asset-viewer/dist/

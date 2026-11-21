@@ -1,0 +1,81 @@
+/**
+ * Minimal static server for dist/ (e2e and Lighthouse). Loopback only, port 22102 by default.
+ * Mirrors Cloudflare Pages: directory index.html, 404.html, gzip for text types (Pages compresses
+ * too, so Lighthouse sees realistic transfer sizes) and the frame-ancestors and nosniff headers (the other _headers entries are not
+ * emulated locally).
+ */
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import { gzipSync } from 'node:zlib';
+
+const root = resolve(process.argv[2] ?? 'dist');
+const port = Number(process.argv[3] ?? process.env.PORT ?? 22102);
+const types: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain; charset=utf-8',
+  '.webmanifest': 'application/manifest+json',
+  '.yml': 'text/yaml',
+  '.ndjson': 'application/x-ndjson',
+  '.glb': 'model/gltf-binary',
+  '.usdz': 'model/vnd.usdz+zip',
+};
+
+createServer((req, res) => {
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
+  let file = normalize(join(root, path));
+  if (file !== root && !file.startsWith(root + sep)) {
+    res.writeHead(403).end();
+    return;
+  }
+  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  const headers = {
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "frame-ancestors 'none'",
+  };
+  if (!existsSync(file)) {
+    const nf = join(root, '404.html');
+    res
+      .writeHead(404, { ...headers, 'content-type': types['.html'] ?? 'text/html' })
+      .end(existsSync(nf) ? readFileSync(nf) : 'not found');
+    return;
+  }
+  const type = types[extname(file)] ?? 'application/octet-stream';
+  const body = readFileSync(file);
+  const compressible = /^(text\/|application\/(json|xml|manifest\+json)|image\/svg)/.test(type);
+  if (compressible && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
+    res
+      .writeHead(200, {
+        ...headers,
+        'content-type': type,
+        'content-encoding': 'gzip',
+        vary: 'Accept-Encoding',
+      })
+      .end(gzipSync(body));
+    return;
+  }
+  res.writeHead(200, { ...headers, 'content-type': type }).end(body);
+}).listen(port, '127.0.0.1', () => {
+  console.log(`serving ${root} on http://127.0.0.1:${String(port)}`);
+});

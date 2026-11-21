@@ -1,0 +1,11 @@
+{
+  "name": "@katajam/frame",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.tsx",
+  "exports": {
+    ".": "./src/index.tsx",
+    "./frame.css": "./src/frame.css"
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://proofolio.pages.dev/schema/v1/mesh.schema.json",
+  "title": "Project mesh",
+  "description": "Doc 06 §6 bis. Top level validates the generated mesh/graph.json; $defs/manifestMesh validates the `mesh` block of portfolio.yaml.",
+  "$ref": "#/$defs/graph",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 40,
+      "description": "Shared identifier such as user_code, request_id, endpoint, error_code, spec_ref."
+    },
+    "interfaceKind": {
+      "type": "string",
+      "enum": ["api", "events", "mcp", "sql", "cli", "file"]
+    },
+    "interfaceName": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._*-]*$",
+      "maxLength": 80,
+      "description": "Interface name; event names may use a trailing wildcard such as outage.*"
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/interfaceKind" },
+        "name": { "$ref": "#/$defs/interfaceName" },
+        "schema": {
+          "type": "string",
+          "description": "Repo-relative path to AsyncAPI/JSON Schema."
+        },
+        "spec": { "type": "string", "description": "Repo-relative path to OpenAPI/MCP spec." },
+        "tools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "from": {
+          "$ref": "#/$defs/slug",
+          "description": "Providing project, for consumed interfaces."
+        },
+        "optional": { "type": "boolean", "default": false }
+      }
+    },
+    "tech": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "version": { "type": "string", "maxLength": 40 },
+        "purl": { "type": "string", "pattern": "^pkg:" }
+      }
+    },
+    "related": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "type"],
+      "properties": {
+        "project": { "$ref": "#/$defs/slug" },
+        "type": { "type": "string", "enum": ["complements", "replaces", "alternative", "extends"] },
+        "note": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "manifestMesh": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The `mesh` block inside portfolio.yaml.",
+      "properties": {
+        "suite": { "$ref": "#/$defs/slug" },
+        "provides": { "type": "array", "items": { "$ref": "#/$defs/interface" } },
+        "consumes": { "type": "array", "items": { "$ref": "#/$defs/interface" } },
+        "keys": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/key" } },
+        "resources": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
+        "tech": {
+          "oneOf": [
+            { "const": "auto", "description": "The aggregator fills it from sbom.cdx.json." },
+            { "type": "array", "items": { "$ref": "#/$defs/tech" } }
+          ]
+        },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/related" } }
+      }
+    },
+    "effort": {
+      "type": "string",
+      "enum": ["zero", "low", "medium", "high"],
+      "description": "Connection effort between two projects (doc 06 §6 bis)."
+    },
+    "edgeStatus": { "type": "string", "enum": ["integrated", "possible", "planned"] },
+    "nodeKind": {
+      "type": "string",
+      "enum": ["project", "interface", "resource", "tech", "key", "suite"]
+    },
+    "relation": {
+      "type": "string",
+      "enum": ["provides", "consumes", "dependsOn", "uses", "shares", "partOf", "relatedTo"]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "kind": { "$ref": "#/$defs/nodeKind" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "attributes": { "type": "object" }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "relation"],
+      "properties": {
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "relation": { "$ref": "#/$defs/relation" },
+        "status": { "$ref": "#/$defs/edgeStatus" },
+        "justification": { "type": "string", "maxLength": 300 },
+        "evidence": { "type": "string", "format": "uri" }
+      },
+      "if": { "properties": { "status": { "const": "integrated" } }, "required": ["status"] },
+      "then": { "required": ["evidence"] }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a", "b", "effort", "status", "justification", "computedAt"],
+      "description": "Compatibility score for an unordered project pair.",
+      "properties": {
+        "a": { "$ref": "#/$defs/slug" },
+        "b": { "$ref": "#/$defs/slug" },
+        "effort": { "$ref": "#/$defs/effort" },
+        "status": { "$ref": "#/$defs/edgeStatus" },
+        "justification": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "sharedKeys": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+        "matchedInterfaces": { "type": "array", "items": { "$ref": "#/$defs/interfaceName" } },
+        "evidence": { "type": "string", "format": "uri" },
+        "computedAt": { "type": "string", "format": "date-time" }
+      },
+      "if": { "properties": { "status": { "const": "integrated" } }, "required": ["status"] },
+      "then": { "required": ["evidence"] }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "generatedAt", "nodes", "edges", "pairs"],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "sourceCommit": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge" } },
+        "pairs": { "type": "array", "items": { "$ref": "#/$defs/pair" } }
+      }
+    }
+  }
+}

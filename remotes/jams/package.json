@@ -1,0 +1,7 @@
+{
+  "name": "@katajam/mfe-jams",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "description": "Remote mfe-jams (Module Federation 2)."
+}

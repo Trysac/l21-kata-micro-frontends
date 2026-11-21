@@ -1,0 +1,7 @@
+{
+  "name": "@katajam/shell",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Host of the Module Federation 2 runtime."
+}

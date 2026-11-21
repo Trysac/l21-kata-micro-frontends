@@ -1,0 +1,236 @@
+/* KataJam design system (packages/ds). Tokens generated from packages/tokens. */
+@import './tokens.css';
+
+@layer base, layout, components;
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 var(--size-text-md) / 1.55 var(--font-body);
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.25;
+    margin: 0 0 var(--space-3);
+  }
+  a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer layout {
+  .kj-container {
+    width: min(1100px, 100% - 2 * var(--space-4));
+    margin-inline: auto;
+  }
+  .kj-stack {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .kj-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer components {
+  .kj-title {
+    font-size: var(--size-text-xl);
+  }
+  .kj-title:focus {
+    outline: none;
+  }
+  .kj-btn {
+    font: inherit;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    border: 2px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .kj-btn--primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .kj-btn--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .kj-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .kj-field {
+    display: grid;
+    gap: var(--space-1);
+  }
+  .kj-field label {
+    font-weight: 600;
+  }
+  .kj-field input,
+  .kj-field textarea,
+  .kj-field select {
+    font: inherit;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .kj-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--size-text-sm);
+  }
+  .kj-error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--size-text-sm);
+  }
+  .kj-check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 44px;
+  }
+  .kj-check input {
+    width: 20px;
+    height: 20px;
+  }
+  .kj-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-card);
+  }
+  .kj-card__title {
+    font-size: var(--size-text-lg);
+  }
+  .kj-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+  .kj-alert {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-soft);
+    background: var(--surface-2);
+  }
+  .kj-alert--error {
+    border-color: var(--danger);
+    color: var(--danger);
+    background: var(--surface);
+  }
+  .kj-alert--success {
+    border-color: var(--success);
+    color: var(--success);
+    background: var(--surface);
+  }
+  .kj-badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--size-text-sm);
+  }
+  .kj-badge--accent {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+  .kj-badge--warning {
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  .kj-loading {
+    color: var(--text-muted);
+  }
+  .kj-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .kj-table th,
+  .kj-table td {
+    text-align: left;
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .kj-table td.num,
+  .kj-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .kj-dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+  }
+  .kj-dl dt {
+    color: var(--text-muted);
+  }
+  .kj-dl dd {
+    margin: 0;
+  }
+  .kj-scores {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .kj-stars {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .kj-stars legend {
+    font-weight: 600;
+    margin-bottom: var(--space-1);
+  }
+  .kj-stars label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    min-width: 44px;
+    margin-right: var(--space-2);
+  }
+}

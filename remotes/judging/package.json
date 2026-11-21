@@ -1,0 +1,7 @@
+{
+  "name": "@katajam/mfe-judging",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remote mfe-judging (Module Federation 2)."
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@katajam/mfe-teams",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remote mfe-teams (Module Federation 2)."
+}

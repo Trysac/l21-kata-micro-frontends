@@ -1,0 +1,205 @@
+/**
+ * @katajam/frame — the application frame shared by the shell and the control SPA, so both offer
+ * the same header, sign-in and account pages and the comparison measures only the composition:
+ * the core service worker start-up, the layout and the session pages.
+ */
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { createApi, problemMessage } from '@katajam/api-client';
+import { Alert, Button, Card, Loading, PageTitle, SelectField, TextField, useAsync } from '@katajam/ds';
+import { routePath, saveSession, type Role, type Session } from '@katajam/platform';
+
+export const API_BASE = '/api/v1';
+
+/**
+ * Starts the in-browser KataJam core (L13's service worker) and waits until it controls the
+ * page, so the first /api/v1 request is answered by it.
+ */
+export async function startCore(): Promise<void> {
+  if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers: the demo backend cannot run.');
+  await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller)
+    await new Promise<void>((resolve) => {
+      navigator.serviceWorker.addEventListener(
+        'controllerchange',
+        () => {
+          resolve();
+        },
+        { once: true },
+      );
+    });
+}
+
+export interface NavLink {
+  href: string;
+  label: string;
+  current?: boolean;
+}
+
+export function Frame({
+  title,
+  session,
+  links,
+  onSignOut,
+  children,
+  footer,
+}: {
+  title: string;
+  session: Session | null;
+  links: NavLink[];
+  onSignOut: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  return (
+    <>
+      <a className="kj-skip" href="#main">
+        Skip to content
+      </a>
+      <header className="kj-header">
+        <div className="kj-container kj-bar">
+          <a className="kj-brand" href="#/">
+            {title}
+          </a>
+          <nav aria-label="Main">
+            <ul className="kj-nav">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} aria-current={l.current ? 'page' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="kj-user">
+            {session ? (
+              <>
+                <span>
+                  {session.user.handle} ({session.user.role})
+                </span>
+                <Button onClick={onSignOut}>Sign out</Button>
+              </>
+            ) : (
+              <a href={routePath('login')}>Sign in</a>
+            )}
+          </div>
+        </div>
+      </header>
+      <main id="main" className="kj-container kj-main" tabIndex={-1}>
+        {children}
+      </main>
+      {footer ? <footer className="kj-container kj-footer">{footer}</footer> : null}
+    </>
+  );
+}
+
+/** Demo sign-in: a role and a handle give a demo token (POST /auth/demo-token). */
+export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
+  const [role, setRole] = useState<Role>('participant');
+  const [handle, setHandle] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(ev: FormEvent) {
+    ev.preventDefault();
+    setBusy(true);
+    setError(null);
+    const api = createApi({ apiBase: API_BASE });
+    const { data, error: err } = await api.POST('/api/v1/auth/demo-token', { body: { role, handle } });
+    setBusy(false);
+    if (err) {
+      setError(problemMessage(err));
+      return;
+    }
+    const s: Session = { token: data.accessToken, user: { id: data.user.id, handle: data.user.handle, role: data.user.role, judgeType: data.user.judgeType ?? null } };
+    saveSession(s);
+    onSignedIn(s);
+  }
+
+  return (
+    <div className="kj-stack">
+      <PageTitle>Sign in</PageTitle>
+      <Card title="Demo account">
+        <form className="kj-stack" onSubmit={(e) => void submit(e)}>
+          <SelectField
+            label="Role"
+            value={role}
+            onChange={(e) => setRole(e.target.value as Role)}
+            options={[
+              { value: 'participant', label: 'Participant' },
+              { value: 'judge', label: 'Judge' },
+              { value: 'organizer', label: 'Organizer' },
+            ]}
+          />
+          <TextField
+            label="Handle"
+            hint="3–32 lowercase letters, digits or hyphens. The same handle and role give back the same account."
+            value={handle}
+            onChange={(e) => setHandle(e.target.value)}
+            pattern="[a-z0-9][a-z0-9-]{1,30}[a-z0-9]"
+            required
+          />
+          {error ? <Alert tone="error">{error}</Alert> : null}
+          <div className="kj-actions">
+            <Button type="submit" variant="primary" busy={busy}>
+              Sign in
+            </Button>
+          </div>
+        </form>
+      </Card>
+    </div>
+  );
+}
+
+/** The signed-in profile (GET /participants/{id}). */
+export function Account({ session }: { session: Session | null }) {
+  const profile = useAsync(async () => {
+    if (!session) return null;
+    const api = createApi({ apiBase: API_BASE, token: session.token });
+    const { data, error } = await api.GET('/api/v1/participants/{participantId}', {
+      params: { path: { participantId: session.user.id } },
+    });
+    if (error) throw error;
+    return data;
+  }, [session?.user.id]);
+  if (!session)
+    return (
+      <div className="kj-stack">
+        <PageTitle>Account</PageTitle>
+        <Alert>
+          <a href={routePath('login')}>Sign in</a> to see your account.
+        </Alert>
+      </div>
+    );
+  return (
+    <div className="kj-stack">
+      <PageTitle>Account</PageTitle>
+      {profile.loading ? <Loading /> : null}
+      {profile.error ? <Alert tone="error">{problemMessage(profile.error)}</Alert> : null}
+      {profile.data ? (
+        <Card title={profile.data.handle}>
+          <dl className="kj-dl">
+            <dt>Role</dt>
+            <dd>{profile.data.role}</dd>
+            <dt>Account id</dt>
+            <dd>
+              <code>{profile.data.id}</code>
+            </dd>
+          </dl>
+        </Card>
+      ) : null}
+    </div>
+  );
+}
+
+export function NotFound() {
+  return (
+    <div className="kj-stack">
+      <PageTitle>Page not found</PageTitle>
+      <p>
+        <a href={routePath('jams')}>Back to the jams</a>
+      </p>
+    </div>
+  );
+}

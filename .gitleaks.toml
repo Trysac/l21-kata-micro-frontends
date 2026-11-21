@@ -1,0 +1,15 @@
+# gitleaks configuration for l54-webxr-galeria-assets.
+# Extends the default ruleset; only example files and documented placeholders are allow-listed,
+# never live values. A finding fails `pnpm run ci` and therefore the pre-push hook.
+title = "l54-webxr-galeria-assets"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example environment files carry placeholders only"
+paths = ['''(^|/)\.env\.example$''']
+
+[[allowlists]]
+description = "Documented placeholder values used in docs and examples"
+regexes = ['''(?i)^(change-me|replace-me|your-[a-z-]+-here|sk-example|example-key)$''']

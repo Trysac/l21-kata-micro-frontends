@@ -1,0 +1,7 @@
+{
+  "name": "@katajam/control-spa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Control: the same screens as one modular React SPA."
+}
