@@ -4,8 +4,8 @@
     "id": "l21-kata-micro-frontends",
     "architecture": "micro-frontends",
     "specVersion": "1.0.0",
-    "commit": "a312dd7",
-    "measuredAt": "2026-11-21T10:39:16Z",
+    "commit": "7c6afd1",
+    "measuredAt": "2026-11-21T11:10:31Z",
     "runner": {
       "os": "Windows_NT (local laptop)",
       "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
@@ -26,20 +26,20 @@
     "depsDirect": 5
   },
   "code": {
-    "loc": 2947,
+    "loc": 3162,
     "coveragePct": 100
   },
   "web": {
-    "initialJsGzipKiB": 112.6,
+    "initialJsGzipKiB": 113,
     "lcpMs": 2396,
     "inpMs": 64,
-    "buildSeconds": 7.7
+    "buildSeconds": 9.5
   },
   "r2": {
     "conformance": {
       "hurlPassed": 0,
       "hurlTotal": 0,
-      "changeScenariosPassed": [],
+      "changeScenariosPassed": ["CS1", "CS2", "CS4", "CS5"],
       "eventsChecked": 0,
       "eventsInvalid": 0,
       "prodModeChecked": true
@@ -52,17 +52,17 @@
     },
     "size": {
       "locByUnit": {
-        "shell": 409,
-        "mfe-jams": 270,
+        "shell": 416,
+        "mfe-jams": 406,
         "mfe-teams": 198,
         "mfe-submissions": 216,
-        "mfe-judging": 226,
+        "mfe-judging": 229,
         "mfe-leaderboard": 128,
         "packages/platform": 282,
         "packages/bus": 73,
         "packages/api-client": 104,
         "packages/ds": 563,
-        "packages/frame": 290,
+        "packages/frame": 359,
         "tools": 188
       },
       "files": 15
@@ -71,7 +71,44 @@
       "dependencyRuleViolations": 0,
       "cycles": 0
     },
-    "change": []
+    "change": [
+      {
+        "scenario": "CS1",
+        "filesTouched": 7,
+        "linesAdded": 138,
+        "linesDeleted": 14,
+        "testsBroken": 1,
+        "contextsTouched": ["jams", "evaluation"],
+        "ciMinutes": 1.01
+      },
+      {
+        "scenario": "CS2",
+        "filesTouched": 5,
+        "linesAdded": 103,
+        "linesDeleted": 5,
+        "testsBroken": 1,
+        "contextsTouched": ["jams"],
+        "ciMinutes": 2.31
+      },
+      {
+        "scenario": "CS4",
+        "filesTouched": 4,
+        "linesAdded": 109,
+        "linesDeleted": 3,
+        "testsBroken": 0,
+        "contextsTouched": ["jams"],
+        "ciMinutes": 1.71
+      },
+      {
+        "scenario": "CS5",
+        "filesTouched": 3,
+        "linesAdded": 96,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": [],
+        "ciMinutes": 1.04
+      }
+    ]
   },
   "pending": [
     {
@@ -113,10 +150,6 @@
     {
       "metric": "/web/cls",
       "reason": "CLS not collected by scripts/eval.ts in v1"
-    },
-    {
-      "metric": "/r2/change",
-      "reason": "run scripts/measure-change.ts"
     },
     {
       "metric": "/factory",

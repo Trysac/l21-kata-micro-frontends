@@ -4,8 +4,8 @@
     "id": "l21-control-spa",
     "architecture": "micro-frontends",
     "specVersion": "1.0.0",
-    "commit": "a312dd7",
-    "measuredAt": "2026-11-21T10:39:16Z",
+    "commit": "7c6afd1",
+    "measuredAt": "2026-11-21T11:10:31Z",
     "runner": {
       "os": "Windows_NT (local laptop)",
       "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
@@ -26,11 +26,11 @@
     "depsDirect": 5
   },
   "code": {
-    "loc": 2360,
+    "loc": 2577,
     "coveragePct": 100
   },
   "web": {
-    "initialJsGzipKiB": 82.4,
+    "initialJsGzipKiB": 83.4,
     "lcpMs": 1960,
     "inpMs": 40,
     "buildSeconds": 1
@@ -39,7 +39,7 @@
     "conformance": {
       "hurlPassed": 0,
       "hurlTotal": 0,
-      "changeScenariosPassed": [],
+      "changeScenariosPassed": ["CS1", "CS2", "CS4", "CS5"],
       "eventsChecked": 0,
       "eventsInvalid": 0,
       "prodModeChecked": true
@@ -52,7 +52,7 @@
     },
     "size": {
       "locByUnit": {
-        "control-spa": 234
+        "control-spa": 243
       },
       "files": 2
     },
@@ -60,7 +60,44 @@
       "dependencyRuleViolations": 0,
       "cycles": 0
     },
-    "change": []
+    "change": [
+      {
+        "scenario": "CS1",
+        "filesTouched": 3,
+        "linesAdded": 96,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": ["jams", "evaluation"],
+        "ciMinutes": 1.01
+      },
+      {
+        "scenario": "CS2",
+        "filesTouched": 3,
+        "linesAdded": 100,
+        "linesDeleted": 2,
+        "testsBroken": 1,
+        "contextsTouched": ["jams"],
+        "ciMinutes": 2.31
+      },
+      {
+        "scenario": "CS4",
+        "filesTouched": 2,
+        "linesAdded": 106,
+        "linesDeleted": 0,
+        "testsBroken": 0,
+        "contextsTouched": ["jams"],
+        "ciMinutes": 1.71
+      },
+      {
+        "scenario": "CS5",
+        "filesTouched": 3,
+        "linesAdded": 98,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": [],
+        "ciMinutes": 1.04
+      }
+    ]
   },
   "pending": [
     {
@@ -102,10 +139,6 @@
     {
       "metric": "/web/cls",
       "reason": "CLS not collected by scripts/eval.ts in v1"
-    },
-    {
-      "metric": "/r2/change",
-      "reason": "run scripts/measure-change.ts"
     }
   ]
 }

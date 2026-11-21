@@ -1,57 +1,61 @@
 {
   "schema": "l21-comparison.v1",
-  "commit": "a312dd7",
-  "measuredAt": "2026-11-21T10:39:16Z",
+  "commit": "7c6afd1",
+  "measuredAt": "2026-11-21T11:10:31Z",
   "kibPerRoute": {
     "mfe": {
-      "jams": 133.1,
-      "jam": 133.1,
-      "team": 132.4,
-      "submission": 132.6,
-      "judging": 132.5,
-      "leaderboard": 152.3
+      "jams": 134.1,
+      "jam": 134.1,
+      "team": 132.7,
+      "submission": 132.9,
+      "judging": 132.9,
+      "leaderboard": 152.6
     },
     "control": {
-      "jams": 77.2,
-      "jam": 77.2,
-      "team": 76.4,
-      "submission": 76.6,
-      "judging": 76.9,
-      "leaderboard": 76
+      "jams": 78.2,
+      "jam": 78.2,
+      "team": 76.8,
+      "submission": 77,
+      "judging": 77.3,
+      "leaderboard": 76.4
     }
   },
   "bundles": {
-    "shellInitialKiB": 112.6,
-    "votingRouteKiB": 132.3,
-    "controlTotalKiB": 82.4,
+    "shellInitialKiB": 113,
+    "votingRouteKiB": 132.6,
+    "controlTotalKiB": 83.4,
     "perRemoteKiB": {
-      "jams@1.4.0": 20.1,
+      "jams@1.7.0": 20.8,
+      "jams@1.6.0": 20.8,
       "teams@1.0.0": 19.4,
       "submissions@1.1.0": 19.6,
-      "judging@1.0.0": 19.5,
-      "judging@2.0.0": 19.6,
+      "judging@1.1.0": 19.6,
+      "judging@2.1.0": 19.6,
+      "judging@1.0.0": 19.6,
       "leaderboard@1.0.0": 16.1
     }
   },
   "duplicates": {
     "reactCopies": 1,
-    "leaderboardSvelteKiB": 19.200000000000017,
-    "leaderboardReactInControlKiB": -1.2000000000000028,
-    "note": "leaderboard rows: JS added by opening the leaderboard after the jam list, per app"
+    "leaderboardSvelteKiB": 18.5,
+    "leaderboardReactInControlKiB": -1.7999999999999972,
+    "note": "leaderboard rows: JS of a cold load of the leaderboard route minus that of the jam list, per app"
   },
   "buildSeconds": {
     "shell": 1.1,
-    "remote jams@1.4.0": 1.2,
-    "remote teams@1.0.0": 1.1,
+    "remote jams@1.7.0": 1,
+    "remote jams@1.6.0": 1,
+    "remote teams@1.0.0": 1,
     "remote submissions@1.1.0": 1,
-    "remote judging@1.0.0": 1.1,
-    "remote judging@2.0.0": 1,
+    "remote judging@1.1.0": 1,
+    "remote judging@2.1.0": 1,
+    "remote judging@1.0.0": 1,
     "remote leaderboard@1.0.0": 1.2,
-    "remotes total": 6.6,
+    "remotes total": 8.4,
     "control": 1
   },
   "ciMinutes": {
-    "fullCi": 0.97,
+    "fullCi": 1.02,
     "note": "a change to one remote rebuilds and republishes only that remote (buildSeconds per remote); the control rebuilds the whole SPA"
   },
   "deployUnits": {
@@ -64,18 +68,18 @@
   },
   "loc": {
     "byUnit": {
-      "shell": 409,
-      "mfe-jams": 270,
+      "shell": 416,
+      "mfe-jams": 406,
       "mfe-teams": 198,
       "mfe-submissions": 216,
-      "mfe-judging": 226,
+      "mfe-judging": 229,
       "mfe-leaderboard": 128,
-      "control-spa": 234,
+      "control-spa": 243,
       "packages/platform": 282,
       "packages/bus": 73,
       "packages/api-client": 104,
       "packages/ds": 563,
-      "packages/frame": 290,
+      "packages/frame": 359,
       "tools": 188
     },
     "mountContractLoc": 123
@@ -256,5 +260,285 @@
       "pass": true
     }
   ],
-  "changeScenarios": null
+  "changeScenarios": [
+    {
+      "scenario": "CS1",
+      "branch": "change/cs1",
+      "before": "257d185",
+      "after": "72abd1b",
+      "mfe": {
+        "filesTouched": 7,
+        "linesAdded": 138,
+        "linesDeleted": 14,
+        "testsBroken": 1,
+        "contextsTouched": [
+          "jams",
+          "evaluation"
+        ],
+        "ciMinutes": 1.01
+      },
+      "control": {
+        "filesTouched": 3,
+        "linesAdded": 96,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": [
+          "jams",
+          "evaluation"
+        ],
+        "ciMinutes": 1.01
+      },
+      "remotesTouched": [
+        "jams",
+        "judging"
+      ],
+      "shellRebuilt": false,
+      "deploy": {
+        "mfe": [
+          "mfe-jams",
+          "mfe-judging"
+        ],
+        "control": [
+          "control-spa"
+        ]
+      },
+      "files": [
+        {
+          "file": "e2e/flows.spec.ts",
+          "added": 67,
+          "deleted": 0,
+          "side": "both"
+        },
+        {
+          "file": "e2e/platform.spec.ts",
+          "added": 10,
+          "deleted": 3,
+          "side": "mfe"
+        },
+        {
+          "file": "registry/remotes.config.json",
+          "added": 30,
+          "deleted": 7,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/package.json",
+          "added": 1,
+          "deleted": 1,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/src/App.tsx",
+          "added": 25,
+          "deleted": 1,
+          "side": "both"
+        },
+        {
+          "file": "remotes/judging/package.json",
+          "added": 1,
+          "deleted": 1,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/judging/src/App.tsx",
+          "added": 4,
+          "deleted": 1,
+          "side": "both"
+        }
+      ]
+    },
+    {
+      "scenario": "CS2",
+      "branch": "change/cs2",
+      "before": "274f091",
+      "after": "5706ae8",
+      "mfe": {
+        "filesTouched": 5,
+        "linesAdded": 103,
+        "linesDeleted": 5,
+        "testsBroken": 1,
+        "contextsTouched": [
+          "jams"
+        ],
+        "ciMinutes": 2.31
+      },
+      "control": {
+        "filesTouched": 3,
+        "linesAdded": 100,
+        "linesDeleted": 2,
+        "testsBroken": 1,
+        "contextsTouched": [
+          "jams"
+        ],
+        "ciMinutes": 2.31
+      },
+      "remotesTouched": [
+        "jams"
+      ],
+      "shellRebuilt": true,
+      "deploy": {
+        "mfe": [
+          "mfe-jams",
+          "shell"
+        ],
+        "control": [
+          "control-spa"
+        ]
+      },
+      "files": [
+        {
+          "file": "e2e/flows.spec.ts",
+          "added": 52,
+          "deleted": 0,
+          "side": "both"
+        },
+        {
+          "file": "packages/frame/src/index.tsx",
+          "added": 21,
+          "deleted": 1,
+          "side": "both"
+        },
+        {
+          "file": "registry/remotes.config.json",
+          "added": 2,
+          "deleted": 2,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/package.json",
+          "added": 1,
+          "deleted": 1,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/src/App.tsx",
+          "added": 27,
+          "deleted": 1,
+          "side": "both"
+        }
+      ]
+    },
+    {
+      "scenario": "CS4",
+      "branch": "change/cs4",
+      "before": "2541ce4",
+      "after": "30e1922",
+      "mfe": {
+        "filesTouched": 4,
+        "linesAdded": 109,
+        "linesDeleted": 3,
+        "testsBroken": 0,
+        "contextsTouched": [
+          "jams"
+        ],
+        "ciMinutes": 1.71
+      },
+      "control": {
+        "filesTouched": 2,
+        "linesAdded": 106,
+        "linesDeleted": 0,
+        "testsBroken": 0,
+        "contextsTouched": [
+          "jams"
+        ],
+        "ciMinutes": 1.71
+      },
+      "remotesTouched": [
+        "jams"
+      ],
+      "shellRebuilt": false,
+      "deploy": {
+        "mfe": [
+          "mfe-jams"
+        ],
+        "control": [
+          "control-spa"
+        ]
+      },
+      "files": [
+        {
+          "file": "e2e/flows.spec.ts",
+          "added": 17,
+          "deleted": 0,
+          "side": "both"
+        },
+        {
+          "file": "registry/remotes.config.json",
+          "added": 2,
+          "deleted": 2,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/package.json",
+          "added": 1,
+          "deleted": 1,
+          "side": "mfe"
+        },
+        {
+          "file": "remotes/jams/src/App.tsx",
+          "added": 89,
+          "deleted": 0,
+          "side": "both"
+        }
+      ]
+    },
+    {
+      "scenario": "CS5",
+      "branch": "change/cs5",
+      "before": "160756f",
+      "after": "3ebb26b",
+      "mfe": {
+        "filesTouched": 3,
+        "linesAdded": 96,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": [],
+        "ciMinutes": 1.04
+      },
+      "control": {
+        "filesTouched": 3,
+        "linesAdded": 98,
+        "linesDeleted": 2,
+        "testsBroken": 0,
+        "contextsTouched": [],
+        "ciMinutes": 1.04
+      },
+      "remotesTouched": [],
+      "shellRebuilt": true,
+      "deploy": {
+        "mfe": [
+          "shell"
+        ],
+        "control": [
+          "control-spa"
+        ]
+      },
+      "files": [
+        {
+          "file": "apps/control-spa/src/main.tsx",
+          "added": 10,
+          "deleted": 1,
+          "side": "control"
+        },
+        {
+          "file": "apps/shell/src/Shell.tsx",
+          "added": 8,
+          "deleted": 1,
+          "side": "mfe"
+        },
+        {
+          "file": "e2e/flows.spec.ts",
+          "added": 35,
+          "deleted": 0,
+          "side": "both"
+        },
+        {
+          "file": "packages/frame/src/index.tsx",
+          "added": 53,
+          "deleted": 1,
+          "side": "both"
+        }
+      ]
+    }
+  ]
 }
