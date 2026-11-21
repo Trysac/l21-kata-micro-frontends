@@ -32,6 +32,24 @@ export function phaseLabel(p: Jam['phase']): string {
   return PHASE_LABEL[p];
 }
 
+const AI_POLICY_LABEL: Record<Jam['aiPolicy'], string> = {
+  allowed: 'Allowed',
+  disclosed: 'Allowed if disclosed',
+  forbidden: 'Forbidden',
+};
+
+const WHEN = new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'UTC',
+});
+
+/** "9 Mar 2027, 00:00 UTC": the API's instants, readable and unambiguous. */
+export function formatInstant(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : `${WHEN.format(d)} UTC`;
+}
+
 export default function JamsApp({ ctx }: { ctx: MountContext }) {
   return ctx.params.slug ? <JamPage ctx={ctx} slug={ctx.params.slug} /> : <JamList ctx={ctx} />;
 }
@@ -46,6 +64,11 @@ function JamList({ ctx }: { ctx: MountContext }) {
   return (
     <div className="kj-stack">
       <PageTitle>Jams</PageTitle>
+      <p className="kj-lead">
+        Open a jam to see its schedule, teams, submissions and leaderboard. To take part, pick a
+        participant, judge or organizer on <a href={routePath('login')}>the sign-in page</a>: demo
+        accounts, no password.
+      </p>
       {jams.loading ? <Loading /> : null}
       {jams.error ? <Alert tone="error">{problemMessage(jams.error)}</Alert> : null}
       {jams.data ? (
@@ -330,15 +353,15 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           <dt>Team size</dt>
           <dd>Up to {j.maxTeamSize}</dd>
           <dt>AI policy</dt>
-          <dd>{j.aiPolicy}</dd>
+          <dd>{AI_POLICY_LABEL[j.aiPolicy]}</dd>
           <dt>Starts</dt>
-          <dd>{j.schedule.startsAt}</dd>
+          <dd>{formatInstant(j.schedule.startsAt)}</dd>
           <dt>Submission deadline</dt>
           <dd>
-            {j.schedule.submissionDeadline} (+{j.graceMinutes} min grace)
+            {formatInstant(j.schedule.submissionDeadline)} (+{j.graceMinutes} min grace)
           </dd>
           <dt>Judging ends</dt>
-          <dd>{j.schedule.judgingEndsAt}</dd>
+          <dd>{formatInstant(j.schedule.judgingEndsAt)}</dd>
           {j.extensions?.length ? (
             <>
               <dt>Extensions</dt>
@@ -367,8 +390,8 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           </dd>
         </dl>
       </Card>
-      <nav aria-label="Jam sections">
-        <ul className="kj-actions">
+      <nav aria-label="Jam sections" className="kj-sections">
+        <ul>
           <li>
             <a href={routePath('team', { slug })}>Team</a>
           </li>

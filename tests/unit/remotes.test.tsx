@@ -135,7 +135,7 @@ describe('mfe-jams', () => {
     const { el, unmount } = await render(jamsMount, ctx({ params: {} }));
     await settle();
     expect(el.textContent).toContain('Tiny Worlds Jam 2027');
-    expect(el.querySelector('a')?.getAttribute('href')).toBe('#/jams/tiny-worlds-2027');
+    expect(el.querySelector('ul a')?.getAttribute('href')).toBe('#/jams/tiny-worlds-2027');
     act(() => {
       unmount();
     });
