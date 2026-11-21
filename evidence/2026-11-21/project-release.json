@@ -1,0 +1,227 @@
+{
+  "schema": "project-release.v1",
+  "repo": "Trysac/l21-kata-micro-frontends",
+  "version": "1.0.0",
+  "tag": "v1.0.0",
+  "date": "2026-11-21",
+  "url": null,
+  "screenshots": [
+    "docs/img/platform.png",
+    "docs/img/judging.png"
+  ],
+  "metrics": {
+    "kibPerRoute": {
+      "mfe": {
+        "jams": 134.6,
+        "jam": 134.6,
+        "team": 133.3,
+        "submission": 133.5,
+        "judging": 133.5,
+        "leaderboard": 153
+      },
+      "control": {
+        "jams": 78.5,
+        "jam": 78.5,
+        "team": 77.1,
+        "submission": 77.3,
+        "judging": 77.6,
+        "leaderboard": 76.7
+      }
+    },
+    "bundles": {
+      "shellInitialKiB": 113.4,
+      "votingRouteKiB": 133.2,
+      "controlTotalKiB": 83.7,
+      "perRemoteKiB": {
+        "jams@1.7.0": 20.9,
+        "jams@1.6.0": 20.9,
+        "teams@1.0.0": 19.5,
+        "submissions@1.1.0": 19.7,
+        "judging@1.1.0": 19.7,
+        "judging@2.1.0": 19.8,
+        "judging@1.0.0": 19.7,
+        "leaderboard@1.0.0": 16.1
+      }
+    },
+    "webVitals": [
+      {
+        "app": "mfe",
+        "journey": "home",
+        "lcp": 2400,
+        "inp": 64,
+        "samples": [
+          {
+            "lcp": 2408,
+            "inp": 64
+          },
+          {
+            "lcp": 2420,
+            "inp": 64
+          },
+          {
+            "lcp": 2388,
+            "inp": 64
+          },
+          {
+            "lcp": 2400,
+            "inp": 64
+          },
+          {
+            "lcp": 2392,
+            "inp": 64
+          }
+        ],
+        "pass": false
+      },
+      {
+        "app": "mfe",
+        "journey": "home-repeat",
+        "lcp": 1352,
+        "inp": 64,
+        "samples": [
+          {
+            "lcp": 1352,
+            "inp": 56
+          },
+          {
+            "lcp": 1348,
+            "inp": 64
+          },
+          {
+            "lcp": 1348,
+            "inp": 64
+          },
+          {
+            "lcp": 1360,
+            "inp": 72
+          },
+          {
+            "lcp": 1356,
+            "inp": 64
+          }
+        ],
+        "pass": true
+      },
+      {
+        "app": "mfe",
+        "journey": "voting",
+        "lcp": 2240,
+        "inp": 56,
+        "samples": [
+          {
+            "lcp": 2232,
+            "inp": 56
+          },
+          {
+            "lcp": 2240,
+            "inp": 56
+          },
+          {
+            "lcp": 2248,
+            "inp": 56
+          },
+          {
+            "lcp": 2256,
+            "inp": 56
+          },
+          {
+            "lcp": 2236,
+            "inp": 64
+          }
+        ],
+        "pass": false
+      },
+      {
+        "app": "control",
+        "journey": "home",
+        "lcp": 1988,
+        "inp": 48,
+        "samples": [
+          {
+            "lcp": 1988,
+            "inp": 48
+          },
+          {
+            "lcp": 1964,
+            "inp": 56
+          },
+          {
+            "lcp": 1992,
+            "inp": 40
+          },
+          {
+            "lcp": 1964,
+            "inp": 40
+          },
+          {
+            "lcp": 1996,
+            "inp": 48
+          }
+        ],
+        "pass": true
+      },
+      {
+        "app": "control",
+        "journey": "home-repeat",
+        "lcp": 920,
+        "inp": 40,
+        "samples": [
+          {
+            "lcp": 920,
+            "inp": 48
+          },
+          {
+            "lcp": 920,
+            "inp": 40
+          },
+          {
+            "lcp": 920,
+            "inp": 40
+          },
+          {
+            "lcp": 916,
+            "inp": 40
+          },
+          {
+            "lcp": 884,
+            "inp": 40
+          }
+        ],
+        "pass": true
+      },
+      {
+        "app": "control",
+        "journey": "voting",
+        "lcp": 1740,
+        "inp": 88,
+        "samples": [
+          {
+            "lcp": 1740,
+            "inp": 88
+          },
+          {
+            "lcp": 1772,
+            "inp": 88
+          },
+          {
+            "lcp": 1724,
+            "inp": 88
+          },
+          {
+            "lcp": 1756,
+            "inp": 96
+          },
+          {
+            "lcp": 1740,
+            "inp": 96
+          }
+        ],
+        "pass": true
+      }
+    ]
+  },
+  "text": {
+    "es": "La misma app de KataJam como micro-frontends (shell y cinco remotos con Module Federation 2) y como SPA modular, con las mismas pruebas: los remotos se despliegan solos, con canary e integridad, y el precio medido es 134,6 kB de JS por ruta frente a 78,5 kB, y un LCP en frío de 2400 ms frente a 1988 ms.",
+    "en": "The same KataJam app as micro-frontends (a shell and five remotes with Module Federation 2) and as a modular SPA, under the same tests: remotes deploy alone, with canary and integrity checks, and the measured price is 134.6 KB of JS per route against 78.5 KB, and a cold LCP of 2,400 ms against 1,988 ms."
+  }
+}

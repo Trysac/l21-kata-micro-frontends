@@ -1,7 +1,7 @@
 # KataJam micro-frontends — state
 
-Last update: 2026-11-21 (E5: change scenarios done, docs written; reviews and v1.0.0 next)
-Phase: E5 — docs, reviews, release
+Last update: 2026-11-21 (v1.0.0: shell + 5 remotes, control, CS1/2/4/5, reviews applied; private repository)
+Phase: E5 — v1.0.0 built and validated; waiting on Miguel for the LCP decision and the deploy
 
 ## Waiting on Miguel
 - Accept or fund the cold-visit LCP miss, ADR-0012 (since 2026-11-21; ref odd/tasks/e2-e4-composition.md T6)
@@ -12,7 +12,7 @@ Phase: E5 — docs, reviews, release
 none
 
 ## Next step
-- Three independent reviews, apply fixes, tag v1.0.0.
+- Miguel: docs/handoff/miguel-checklist.md (LCP decision first, then deploy).
 
 ## Blocks
 | Block | Content | Status | Verify |
@@ -21,4 +21,4 @@ none
 | E2 | Shell, registry, MF2 runtime, fallbacks | done | `pnpm run ci` |
 | E3 | Five remotes, Svelte custom element, contracts | done | `pnpm run ci` |
 | E4 | Publication per remote, canary, integrity, budgets, eval | done (LCP cold: needs-miguel) | `pnpm eval` |
-| E5 | Change scenarios, metrics, docs, reviews, release | in progress | `pnpm metrics` |
+| E5 | Change scenarios, metrics, docs, reviews, release | done | `pnpm metrics` |

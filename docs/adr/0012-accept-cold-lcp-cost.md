@@ -2,6 +2,8 @@
 
 - Status: proposed · revisable-por-miguel (needs-miguel) · Date: 2026-11-21
 
+Marker: `revisable-por-miguel`
+
 ## Context
 
 Budget (sheet §9): LCP < 2.0 s and INP < 200 ms on an emulated phone (4× CPU, DevTools "Fast 3G").
@@ -9,13 +11,14 @@ Measured (`evidence/web-vitals.json`, median of 5, cold first visit unless noted
 
 | Journey                                  | MFE LCP | Control LCP | MFE INP | Control INP |
 | ---------------------------------------- | ------- | ----------- | ------- | ----------- |
-| Jam list, first visit                    | 2396 ms | 1960 ms     | 64 ms   | 40 ms       |
-| Jam list, repeat visit                   | 1352 ms | 916 ms      | 64 ms   | 40 ms       |
-| Voting, returning judge, cold HTTP cache | 2248 ms | 1736 ms     | 64 ms   | 96 ms       |
+| Jam list, first visit                    | 2400 ms | 1988 ms     | 64 ms   | 48 ms       |
+| Jam list, repeat visit                   | 1352 ms | 920 ms      | 64 ms   | 40 ms       |
+| Voting, returning judge, cold HTTP cache | 2240 ms | 1740 ms     | 56 ms   | 88 ms       |
 
 The MFE was 4.0 s before tuning; the waterfall work (devlog E013) removed every serial wait the
-shell owned. What remains is the price of composition: about 34 KB more JS (federation runtime)
-and two round trips per remote (manifest, then entry and exposed chunk) after the registry.
+shell owned. What remains is the price of composition: about 56 KB more JS per route (the shell
+entry with the federation runtime, 34 KB gzip, plus each remote's entry and exposed chunk) and two
+round trips per remote (manifest, then entry and exposed chunk) after the registry.
 
 ## Decision (recommended)
 

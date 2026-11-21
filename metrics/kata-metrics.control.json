@@ -4,8 +4,8 @@
     "id": "l21-control-spa",
     "architecture": "micro-frontends",
     "specVersion": "1.0.0",
-    "commit": "7c6afd1",
-    "measuredAt": "2026-11-21T11:10:31Z",
+    "commit": "26db2d8",
+    "measuredAt": "2026-11-21T11:43:41Z",
     "runner": {
       "os": "Windows_NT (local laptop)",
       "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
@@ -20,19 +20,19 @@
     "schemathesisFailures": 0,
     "raceInvariantsExact": false,
     "zapHighAlerts": null,
-    "e2ePassPct": 91.3
+    "e2ePassPct": 100
   },
   "artifact": {
     "depsDirect": 5
   },
   "code": {
-    "loc": 2577,
-    "coveragePct": 100
+    "loc": 2627,
+    "coveragePct": 99.45
   },
   "web": {
-    "initialJsGzipKiB": 83.4,
-    "lcpMs": 1960,
-    "inpMs": 40,
+    "initialJsGzipKiB": 83.7,
+    "lcpMs": 1988,
+    "inpMs": 48,
     "buildSeconds": 1
   },
   "r2": {
@@ -57,8 +57,7 @@
       "files": 2
     },
     "structure": {
-      "dependencyRuleViolations": 0,
-      "cycles": 0
+      "dependencyRuleViolations": 0
     },
     "change": [
       {
@@ -139,6 +138,18 @@
     {
       "metric": "/web/cls",
       "reason": "CLS not collected by scripts/eval.ts in v1"
+    },
+    {
+      "metric": "/r2/conformance/eventsChecked",
+      "reason": "domain events are checked in the backend katas; this kata checks its bus events in tests"
+    },
+    {
+      "metric": "/code/coveragePct",
+      "reason": "line coverage of the unit-tested pure modules listed in vitest.config.ts (platform, bus, api-client, leaderboard model); UI code is covered by the e2e flows, not by this figure"
+    },
+    {
+      "metric": "/kata/architecture",
+      "reason": "this file is the control SPA of the micro-frontends kata; the enum has no value for a control"
     }
   ]
 }

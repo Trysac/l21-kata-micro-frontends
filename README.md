@@ -61,18 +61,18 @@ seed and this laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB of which 14 usabl
 
 | Measure                                            | Micro-frontends                                | Control SPA       |
 | -------------------------------------------------- | ---------------------------------------------- | ----------------- |
-| JS per route, cold (gzip, on the wire)             | 133–134 KB; leaderboard 153 KB                 | 76–78 KB          |
-| Shell initial JS / voting route (budget 120 / 250) | 113 KB / 133 KB                                | 83 KB whole app   |
-| LCP, first visit, 4× CPU + Fast 3G (budget 2.0 s)  | **2.40 s** ✗                                   | 1.96 s ✓          |
+| JS per route, cold (gzip, on the wire)             | 133–135 KB; leaderboard 153 KB                 | 77–79 KB          |
+| Shell initial JS / voting route (budget 120 / 250) | 113 KB / 133 KB                                | 84 KB whole app   |
+| LCP, first visit, 4× CPU + Fast 3G (budget 2.0 s)  | **2.40 s** ✗                                   | 1.99 s ✓          |
 | LCP, repeat visit                                  | 1.35 s ✓                                       | 0.92 s ✓          |
 | LCP, returning judge on the voting page            | **2.25 s** ✗                                   | 1.74 s ✓          |
-| INP (budget 200 ms)                                | 64 ms ✓                                        | 40–96 ms ✓        |
+| INP (budget 200 ms)                                | 56–64 ms ✓                                     | 40–88 ms ✓        |
 | Production build                                   | 9.5 s (shell 1.1 s + 8 remote versions × ~1 s) | 1.0 s             |
 | Build after a change to one remote                 | ~1 s per new version of that remote            | 1.0 s, everything |
 | Units published separately / build config files    | 6 / 15                                         | 1 / 2             |
-| Lines of code (non-blank)                          | 3,162                                          | 2,577             |
-| Code only the MFE needs (shell, tools, adapters)   | COMPOSITION_LOC lines                          | —                 |
-| Cost of the Svelte remote                          | +18.5 KB on its route                          | —                 |
+| Lines of code (non-blank)                          | 3,247                                          | 2,627             |
+| Code only the MFE needs (shell, tools, adapters)   | 762 lines                                      | —                 |
+| Cost of the Svelte remote                          | +18.4 KB on its route                          | —                 |
 
 The first-visit LCP misses the budget by about 0.4 s on the micro-frontends only. It was 4.0 s
 before tuning (early service worker, registry and chunk preloads, integrity in a runtime hook);
@@ -101,12 +101,12 @@ live in the shared frame.
 
 - **One team.** The composition machinery (registry, versions, integrity, canary, fallbacks)
   solves coordination between teams; one team pays the price and gets nothing back.
-- **A small product.** Here every route carries ~55 KB more JS and the first visit is ~0.4 s
+- **A small product.** Here every route carries ~56 KB more JS and the first visit is ~0.4 s
   slower on a phone than the same screens as one SPA.
 - **No need to deploy parts independently.** If everything ships together anyway, a modular SPA
   with lazy routes (the control) gives the same code boundaries for less.
 - **Mixed frameworks "because we can".** The Svelte remote works and looks identical, and costs
-  18.5 KB on its route for nothing the user sees.
+  18.4 KB on its route for nothing the user sees.
 
 Use them when several teams must ship parts of one page on their own schedule, and that
 independence is worth a measured tax in bytes, latency and platform work.

@@ -32,7 +32,8 @@ otro (0 violaciones, [grafo de dependencias](docs/dependency-graph.md)).
 - **Despliegue independiente**: `node tools/publish-remote.ts judging` publica un remoto y el
   registro sin tocar el shell.
 - **Canary por cubeta de sesión**, **compatibilidad N-1** (`?mfe=judging@1.0.0`) y selector de
-  versiones.
+  versiones. Salvedad: aquí las versiones anteriores se reconstruyen desde el código actual
+  con su etiqueta y su variante de UI ([ADR-0011](docs/adr/0011-versions-as-build-variants.md)).
 - **Aislamiento de fallos**: un remoto roto o alterado muestra un fallback accesible con
   reintento y el resto sigue funcionando. El **SHA-384** de cada manifiesto se verifica antes de
   que el runtime lo lea.
@@ -43,19 +44,19 @@ otro (0 violaciones, [grafo de dependencias](docs/dependency-graph.md)).
 ## Micro-frontends frente a la SPA modular
 
 Cifras medidas por scripts (`evidence/`, `metrics/`), válidas para esta app, esta semilla y esta
-laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB, compartida).
+laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB de los que 14 utilizables, compartida).
 
 | Medida                                            | Micro-frontends            | SPA de control    |
 | ------------------------------------------------- | -------------------------- | ----------------- |
-| JS por ruta en frío (gzip)                        | 133–134 kB; ranking 153 kB | 76–78 kB          |
-| JS inicial del shell / ruta de votación           | 113 kB / 133 kB            | 83 kB toda la app |
-| LCP primera visita, 4× CPU + Fast 3G (meta 2,0 s) | **2,40 s** ✗               | 1,96 s ✓          |
+| JS por ruta en frío (gzip)                        | 133–135 kB; ranking 153 kB | 77–79 kB          |
+| JS inicial del shell / ruta de votación           | 113 kB / 133 kB            | 84 kB toda la app |
+| LCP primera visita, 4× CPU + Fast 3G (meta 2,0 s) | **2,40 s** ✗               | 1,99 s ✓          |
 | LCP visita repetida                               | 1,35 s ✓                   | 0,92 s ✓          |
 | LCP jurado que vuelve a la votación               | **2,25 s** ✗               | 1,74 s ✓          |
-| INP (meta 200 ms)                                 | 64 ms ✓                    | 40–96 ms ✓        |
+| INP (meta 200 ms)                                 | 56–64 ms ✓                 | 40–88 ms ✓        |
 | Build de producción                               | 9,5 s                      | 1,0 s             |
 | Unidades de despliegue / archivos de config       | 6 / 15                     | 1 / 2             |
-| Líneas de código                                  | 3.162                      | 2.577             |
+| Líneas de código                                  | 3.247                      | 2.627             |
 
 El LCP de primera visita supera la meta en unos 0,4 s solo en micro-frontends (era 4,0 s antes de
 ajustarlo). El [ADR-0012](docs/adr/0012-accept-cold-lcp-cost.md) recomienda aceptarlo como costo
@@ -69,11 +70,11 @@ despliegue (CS4 publica un solo remoto de unos 21 kB). Detalle en
 ## Cuándo NO usar micro-frontends
 
 - **Un solo equipo**: la maquinaria de composición resuelve coordinación entre equipos.
-- **Un producto pequeño**: aquí cada ruta carga ~55 kB más de JS y la primera visita es ~0,4 s más
+- **Un producto pequeño**: aquí cada ruta carga ~56 kB más de JS y la primera visita es ~0,4 s más
   lenta en un teléfono.
 - **Sin necesidad de desplegar partes por separado**: una SPA modular con rutas _lazy_ da los mismos
   límites de código por menos.
-- **Mezclar frameworks "porque se puede"**: el remoto Svelte se ve idéntico y cuesta 18,5 kB.
+- **Mezclar frameworks "porque se puede"**: el remoto Svelte se ve idéntico y cuesta 18,4 kB.
 
 ## Ejecutar
 

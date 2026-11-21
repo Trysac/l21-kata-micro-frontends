@@ -4,8 +4,8 @@
     "id": "l21-kata-micro-frontends",
     "architecture": "micro-frontends",
     "specVersion": "1.0.0",
-    "commit": "7c6afd1",
-    "measuredAt": "2026-11-21T11:10:31Z",
+    "commit": "26db2d8",
+    "measuredAt": "2026-11-21T11:43:41Z",
     "runner": {
       "os": "Windows_NT (local laptop)",
       "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
@@ -20,20 +20,36 @@
     "schemathesisFailures": 0,
     "raceInvariantsExact": false,
     "zapHighAlerts": null,
-    "e2ePassPct": 91.3
+    "e2ePassPct": 100
   },
   "artifact": {
     "depsDirect": 5
   },
   "code": {
-    "loc": 3162,
-    "coveragePct": 100
+    "loc": 3247,
+    "coveragePct": 99.45
   },
   "web": {
-    "initialJsGzipKiB": 113,
-    "lcpMs": 2396,
+    "initialJsGzipKiB": 113.4,
+    "lcpMs": 2400,
     "inpMs": 64,
     "buildSeconds": 9.5
+  },
+  "factory": {
+    "schema": "factory-run.v1",
+    "model": "claude-opus-5-5",
+    "tokenSource": "ccusage",
+    "tokensInput": 844,
+    "tokensOutput": 412786,
+    "tokensCacheRead": 163843151,
+    "tokensCacheCreation": 965235,
+    "costUsd": 47.76,
+    "costBasis": "api-equivalent",
+    "wallClockMinutes": 161,
+    "sessions": 1,
+    "errors": 21,
+    "humanInterventions": 0,
+    "defectsAfterMerge": 0
   },
   "r2": {
     "conformance": {
@@ -52,24 +68,23 @@
     },
     "size": {
       "locByUnit": {
-        "shell": 416,
-        "mfe-jams": 406,
+        "shell": 438,
+        "mfe-jams": 408,
         "mfe-teams": 198,
         "mfe-submissions": 216,
         "mfe-judging": 229,
         "mfe-leaderboard": 128,
-        "packages/platform": 282,
-        "packages/bus": 73,
-        "packages/api-client": 104,
+        "packages/platform": 294,
+        "packages/bus": 74,
+        "packages/api-client": 123,
         "packages/ds": 563,
-        "packages/frame": 359,
-        "tools": 188
+        "packages/frame": 375,
+        "tools": 201
       },
       "files": 15
     },
     "structure": {
-      "dependencyRuleViolations": 0,
-      "cycles": 0
+      "dependencyRuleViolations": 0
     },
     "change": [
       {
@@ -152,8 +167,12 @@
       "reason": "CLS not collected by scripts/eval.ts in v1"
     },
     {
-      "metric": "/factory",
-      "reason": "devlog/sessions.jsonl has no closed session yet"
+      "metric": "/r2/conformance/eventsChecked",
+      "reason": "domain events are checked in the backend katas; this kata checks its bus events in tests"
+    },
+    {
+      "metric": "/code/coveragePct",
+      "reason": "line coverage of the unit-tested pure modules listed in vitest.config.ts (platform, bus, api-client, leaderboard model); UI code is covered by the e2e flows, not by this figure"
     }
   ]
 }
