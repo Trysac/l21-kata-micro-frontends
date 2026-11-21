@@ -134,7 +134,16 @@ function App() {
       );
       break;
     case 'account':
-      page = <Account session={session} />;
+      page = (
+        <Account
+          session={session}
+          onDeleted={() => {
+            saveSession(null);
+            setSession(null);
+            navigate(routePath('jams'));
+          }}
+        />
+      );
       break;
     default:
       page = <NotFound />;
