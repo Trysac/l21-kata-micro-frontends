@@ -14,6 +14,7 @@ import {
   problemMessage,
 } from '../../packages/api-client/src/index.ts';
 import { caption, rows } from '../../remotes/leaderboard/src/model.ts';
+import { parseRegistry } from '../../packages/platform/src/index.ts';
 
 const root = join(import.meta.dirname, '..', '..');
 const schema = JSON.parse(
@@ -191,5 +192,62 @@ describe('leaderboard presentation (shared by Svelte and React views)', () => {
     ]);
     expect(caption(board)).toContain('2027-03-26');
     expect(isFinal(board)).toBe(true);
+  });
+});
+
+describe('remotes.json: parseRegistry agrees with schemas/remotes.v1.schema.json', () => {
+  const schema = JSON.parse(
+    readFileSync(join(root, 'schemas', 'remotes.v1.schema.json'), 'utf8'),
+  ) as object;
+  const check = ajv.compile(schema);
+  const hash = `sha384-${'A'.repeat(64)}`;
+  const v = (version: string, name = 'judging') => ({
+    version,
+    entry: `../remotes/${name}/${version}/mf-manifest.json`,
+    integrity: hash,
+  });
+  const valid = {
+    schema: 'remotes.v1',
+    remotes: [
+      {
+        name: 'judging',
+        ...v('1.1.0'),
+        canary: { ...v('2.1.0'), percent: 20 },
+        previous: [v('1.0.0')],
+      },
+      { name: 'jams', ...v('1.7.0', 'jams') },
+    ],
+  };
+  const parses = (r: unknown) => {
+    try {
+      parseRegistry(r);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  it('both accept a valid registry', () => {
+    expect(check(valid)).toBe(true);
+    expect(parses(valid)).toBe(true);
+  });
+  it('both reject the same bad registries', () => {
+    const bad = (patch: Record<string, unknown>) => ({
+      schema: 'remotes.v1',
+      remotes: [{ name: 'judging', ...v('1.1.0'), ...patch }],
+    });
+    for (const r of [
+      bad({ entry: '//evil.test/mf-manifest.json' }),
+      bad({ entry: '/\\evil.test/mf-manifest.json' }),
+      bad({ entry: 'https://evil.test/mf-manifest.json' }),
+      bad({ integrity: 'sha256-x' }),
+      bad({ version: '1.1' }),
+      bad({ name: 'evil' }),
+      bad({ canary: { ...v('2.1.0'), percent: 120 } }),
+      bad({ previous: [{ version: 'x', entry: 'a', integrity: 'b' }] }),
+      { schema: 'remotes.v2', remotes: [] },
+    ]) {
+      expect(check(r), JSON.stringify(r)).toBe(false);
+      expect(parses(r), JSON.stringify(r)).toBe(false);
+    }
   });
 });

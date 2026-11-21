@@ -33,7 +33,7 @@ interface Loaded {
 
 export default function SubmissionsApp({ ctx }: { ctx: MountContext }) {
   const slug = ctx.params.slug ?? '';
-  const teamId = myTeam(slug);
+  const teamId = myTeam(slug, ctx.session?.user.id);
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const state = useAsync<Loaded>(async () => {
     const jam = await api.GET('/api/v1/jams/{slug}', { params: { path: { slug } } });

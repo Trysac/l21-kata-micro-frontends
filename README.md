@@ -39,12 +39,17 @@ Each remote exposes one module, `./mount`: `mount(el, ctx) → unmount`, with
 - **Independent deploys**: `node tools/publish-remote.ts judging` republishes one remote and the
   registry without touching the shell.
 - **Canary by session bucket** (FNV-1a of the session id), **N-1 compatibility**
-  (`?mfe=judging@1.0.0`) and a **version selector** on the Platform page.
+  (`?mfe=judging@1.0.0`) and a **version selector** on the Platform page. Caveat: in this repo the
+  older versions are rebuilt from today's source with their version label and UI flag
+  ([ADR-0011](docs/adr/0011-versions-as-build-variants.md)), so N-1 proves the shell mounts every
+  listed version, not that an old build still matches today's contract.
 - **Fault isolation**: a broken or tampered remote shows an accessible fallback with a retry; the
-  rest of the app keeps working. Every manifest's **SHA-384** is checked before the runtime reads
-  it.
-- **Shared singletons** (React, ReactDOM, design system) enforced by a gate that reads each
-  remote's manifest. It caught every remote bundling its own `react-dom/client` (ADR-0002).
+  rest of the app keeps working, also when the registry itself is missing. Every manifest's
+  **SHA-384** is checked before the runtime reads it; the chunks it names are not hashed yet
+  (ADR-0005).
+- **Shared singletons** (React, ReactDOM, design system) by configuration, with a gate that reads
+  what each remote loads and fails on a second React DOM. It caught every remote bundling its own
+  `react-dom/client` (ADR-0002).
 
 ![Judging, canary v2 with stars](docs/img/judging.png)
 
@@ -52,7 +57,7 @@ Each remote exposes one module, `./mount`: `mount(el, ctx) → unmount`, with
 
 All figures are measured by scripts (`evidence/comparison.json`, `evidence/web-vitals.json`,
 `evidence/change-scenarios.json`, `metrics/kata-metrics*.json`). They hold for this app, this
-seed and this laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB, shared): read them as orders of magnitude.
+seed and this laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB of which 14 usable, shared): read them as orders of magnitude.
 
 | Measure                                            | Micro-frontends                                | Control SPA       |
 | -------------------------------------------------- | ---------------------------------------------- | ----------------- |
@@ -63,15 +68,16 @@ seed and this laptop (Windows 11, Ryzen 5 7520U, 8 vCPU, 16 GB, shared): read th
 | LCP, returning judge on the voting page            | **2.25 s** ✗                                   | 1.74 s ✓          |
 | INP (budget 200 ms)                                | 64 ms ✓                                        | 40–96 ms ✓        |
 | Production build                                   | 9.5 s (shell 1.1 s + 8 remote versions × ~1 s) | 1.0 s             |
-| Rebuild after a change to one remote               | ~1 s, that remote only                         | 1.0 s, everything |
-| Deploy units / build config files                  | 6 / 15                                         | 1 / 2             |
+| Build after a change to one remote                 | ~1 s per new version of that remote            | 1.0 s, everything |
+| Units published separately / build config files    | 6 / 15                                         | 1 / 2             |
 | Lines of code (non-blank)                          | 3,162                                          | 2,577             |
-| Extra code for composition (`mount` adapters)      | 123 lines                                      | —                 |
+| Code only the MFE needs (shell, tools, adapters)   | COMPOSITION_LOC lines                          | —                 |
 | Cost of the Svelte remote                          | +18.5 KB on its route                          | —                 |
 
 The first-visit LCP misses the budget by about 0.4 s on the micro-frontends only. It was 4.0 s
 before tuning (early service worker, registry and chunk preloads, integrity in a runtime hook);
-the rest is the federation runtime (~34 KB) and two round trips per remote. [ADR-0012](docs/adr/0012-accept-cold-lcp-cost.md)
+the rest is the shell entry with the federation runtime (34 KB gzip), each remote's entry and
+exposed chunk (~20 KB), and two round trips per remote. [ADR-0012](docs/adr/0012-accept-cold-lcp-cost.md)
 recommends accepting it as the measured cost; the decision is Miguel's.
 
 ### Change scenarios (UI)

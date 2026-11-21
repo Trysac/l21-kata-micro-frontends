@@ -36,6 +36,8 @@ const git = (args: string) => {
 type Side = 'both' | 'mfe' | 'control';
 function side(file: string): Side {
   if (file.startsWith('apps/control-spa/')) return 'control';
+  // The control renders the leaderboard from the same model (code review CR-12).
+  if (file === 'remotes/leaderboard/src/model.ts') return 'both';
   if (
     file.startsWith('apps/shell/') ||
     /^remotes\/[^/]+\/src\/mount\.tsx?$/.test(file) ||

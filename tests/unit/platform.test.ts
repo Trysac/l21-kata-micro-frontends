@@ -51,6 +51,8 @@ describe('hash routing (URL is the source of truth)', () => {
   it('parses every route and rejects the rest', () => {
     expect(parseRoute('')).toEqual({ name: 'jams', params: {} });
     expect(parseRoute('#/')).toEqual({ name: 'jams', params: {} });
+    // A malformed %-escape is not-found, never an exception (code review CR-5).
+    expect(parseRoute('#/jams/%E0%A4%A')).toEqual({ name: 'not-found', params: {} });
     expect(parseRoute('#/jams/tiny-worlds')).toEqual({
       name: 'jam',
       params: { slug: 'tiny-worlds' },
@@ -101,6 +103,15 @@ describe('registry (remotes.json)', () => {
         remotes: [entry({ entry: 'https://evil.example/mf-manifest.json' })],
       }),
     ).toThrow(/bad entry/);
+    // Scheme-relative and backslash forms resolve to another origin (security review SR-3).
+    for (const bad of [
+      '//evil.test/mf-manifest.json',
+      '/\\evil.test/mf-manifest.json',
+      '../remotes/judging/2.0.0/../../../x/mf-manifest.json',
+    ])
+      expect(() =>
+        parseRegistry({ schema: 'remotes.v1', remotes: [entry({ entry: bad })] }),
+      ).toThrow(/bad entry/);
     expect(() =>
       parseRegistry({ schema: 'remotes.v1', remotes: [entry({ integrity: 'sha256-x' })] }),
     ).toThrow(/bad entry/);
@@ -185,14 +196,17 @@ describe('session storage helpers', () => {
     s.setItem('katajam-session', '{"token":1}');
     expect(loadSession(s)).toBeNull();
   });
-  it('keeps one session id per tab and remembers my team per jam', () => {
+  it('keeps one session id per tab and remembers my team per user and jam', () => {
     const s = memory();
     const a = sessionId(s);
     expect(sessionId(s)).toBe(a);
-    setMyTeam('jam-a', 'team1', s);
-    expect(myTeam('jam-a', s)).toBe('team1');
-    setMyTeam('jam-a', null, s);
-    expect(myTeam('jam-a', s)).toBeNull();
+    setMyTeam('jam-a', 'u1', 'team1', s);
+    expect(myTeam('jam-a', 'u1', s)).toBe('team1');
+    // Another account in the same tab does not inherit it; no user, no team.
+    expect(myTeam('jam-a', 'u2', s)).toBeNull();
+    expect(myTeam('jam-a', undefined, s)).toBeNull();
+    setMyTeam('jam-a', 'u1', null, s);
+    expect(myTeam('jam-a', 'u1', s)).toBeNull();
   });
   it('survives storage that throws', () => {
     const broken = {
@@ -209,7 +223,7 @@ describe('session storage helpers', () => {
     expect(loadSession(broken)).toBeNull();
     expect(() => saveSession(null, broken)).not.toThrow();
     expect(sessionId(broken)).toBe('no-storage');
-    expect(myTeam('x', broken)).toBeNull();
-    expect(() => setMyTeam('x', 'y', broken)).not.toThrow();
+    expect(myTeam('x', 'u1', broken)).toBeNull();
+    expect(() => setMyTeam('x', 'u1', 'y', broken)).not.toThrow();
   });
 });

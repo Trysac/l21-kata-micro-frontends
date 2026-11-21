@@ -1,8 +1,7 @@
 /**
- * Minimal static server for dist/ (e2e and Lighthouse). Loopback only, port 22102 by default.
- * Mirrors Cloudflare Pages: directory index.html, 404.html, gzip for text types (Pages compresses
- * too, so Lighthouse sees realistic transfer sizes) and the frame-ancestors and nosniff headers (the other _headers entries are not
- * emulated locally).
+ * Minimal static server for dist/ (e2e, eval, metrics). Loopback only, port 22102 by default.
+ * Mirrors Cloudflare Pages: directory index.html, 404.html, gzip for text types, and the rules of
+ * dist/_headers (`*` splats and `:name` placeholders), so local runs cache like production.
  */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -49,8 +48,16 @@ if (existsSync(headersFile))
       if (rule && k) rule.headers[k.toLowerCase()] = v.join(':').trim();
     }
   }
-const matches = (pattern: string, path: string) =>
-  pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
+const matches = (pattern: string, path: string) => {
+  const p = pattern.split('/');
+  const q = path.split('/');
+  for (let i = 0; i < p.length; i++) {
+    if (p[i] === '*') return true;
+    if (q[i] === undefined) return false;
+    if (!p[i]?.startsWith(':') && p[i] !== q[i]) return false;
+  }
+  return p.length === q.length;
+};
 const headersFor = (path: string) =>
   Object.assign(
     {},
@@ -71,9 +78,9 @@ createServer((req, res) => {
     return;
   }
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-  const headers = {
-    'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "frame-ancestors 'none'",
+  const headers: Record<string, string> = {
+    'x-content-type-options': 'nosniff',
+    'content-security-policy': "frame-ancestors 'none'",
     ...headersFor(path),
   };
   if (!existsSync(file)) {

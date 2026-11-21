@@ -50,6 +50,10 @@ const ROUTES = [
   ['leaderboard', `#/jams/${SEED_JAM}/leaderboard`],
 ] as const;
 
+// A fixed session id whose canary bucket for judging is 45 (stable): measurements never mix the
+// 20 % canary into the stable figures (code review CR-9).
+const PIN_STABLE = `try { if (!sessionStorage.getItem('katajam-sid')) sessionStorage.setItem('katajam-sid', 'measure-stable-1'); } catch {}`;
+
 /** JS bytes on the wire (gzip, as served) for a cold load of each route, per app. */
 async function routeBytes(): Promise<Record<string, Record<string, number>>> {
   const out: Record<string, Record<string, number>> = { mfe: {}, control: {} };
@@ -61,15 +65,18 @@ async function routeBytes(): Promise<Record<string, Record<string, number>>> {
     ] as const)
       for (const [route, hash] of ROUTES) {
         const context = await browser.newContext();
+        await context.addInitScript(PIN_STABLE);
         const page = await context.newPage();
-        let bytes = 0;
+        // Collected and awaited before reading, so late size callbacks are never lost (CR-13).
+        const sizes: Promise<number>[] = [];
         page.on('requestfinished', (req) => {
           if (req.resourceType() !== 'script') return;
-          void req.sizes().then((s) => (bytes += s.responseBodySize));
+          sizes.push(req.sizes().then((s) => s.responseBodySize));
         });
         await page.goto(`${ORIGIN}${base}${hash}`);
         await page.getByRole('heading', { level: 1 }).first().waitFor({ timeout: 30_000 });
         await page.waitForLoadState('networkidle');
+        const bytes = (await Promise.all(sizes)).reduce((n, b) => n + b, 0);
         (out[app] ??= {})[route] = kib(bytes);
         await context.close();
       }
@@ -199,7 +206,11 @@ writeFileSync(
 );
 
 // ------------------------------------------------------------------ inputs from the gates
+const remotesConfig = JSON.parse(readFileSync('registry/remotes.config.json', 'utf8')) as {
+  remotes: Record<string, unknown>;
+};
 const dist = json<{
+  problems: string[];
   bytesGzip: { shellInitial: number; votingRoute: number; control: number };
   remotes: { name: string; version: string; gzip: number }[];
 }>('.cache/dist-report.json');
@@ -329,6 +340,25 @@ const common = (app: 'mfe' | 'control') => {
     { metric: '/r2/cost', reason: 'static hosting: fixed cost 0, no capacity formula' },
     { metric: '/r2/quality/mutationScoreCorePct', reason: 'StrykerJS not run in this kata' },
     { metric: '/web/cls', reason: 'CLS not collected by scripts/eval.ts in v1' },
+    {
+      metric: '/r2/conformance/eventsChecked',
+      reason:
+        'domain events are checked in the backend katas; this kata checks its bus events in tests',
+    },
+    {
+      metric: '/code/coveragePct',
+      reason:
+        'line coverage of the unit-tested pure modules listed in vitest.config.ts (platform, bus, api-client, leaderboard model); UI code is covered by the e2e flows, not by this figure',
+    },
+    ...(app === 'control'
+      ? [
+          {
+            metric: '/kata/architecture',
+            reason:
+              'this file is the control SPA of the micro-frontends kata; the enum has no value for a control',
+          },
+        ]
+      : []),
   ];
   if (!home) p.push({ metric: '/web/lcpMs', reason: 'run pnpm eval' });
   if (!changes) p.push({ metric: '/r2/change', reason: 'run scripts/measure-change.ts' });
@@ -391,7 +421,7 @@ const common = (app: 'mfe' | 'control') => {
             : { 'control-spa': locByUnit['control-spa'] ?? 0 },
         files: (app === 'mfe' ? CONFIG.mfe : CONFIG.control).length,
       },
-      structure: { dependencyRuleViolations: violations, cycles: 0 },
+      structure: { dependencyRuleViolations: violations },
       change: (changes ?? []).map((c) => ({ scenario: c.scenario, ...c[app] })),
     },
     pending: [...p, ...(app === 'mfe' ? pending : [])],
@@ -439,9 +469,10 @@ const comparison = {
     ),
   },
   duplicates: {
-    // React, ReactDOM and the design system are singletons (check-dist fails otherwise). What
-    // each remote still bundles for itself: platform, bus and api-client (openapi-fetch).
-    reactCopies: 1,
+    // check-dist scans what each remote loads for React DOM; any hit is one more copy. The design
+    // system's sharing is configured, not scanned. Each remote still bundles platform, bus and
+    // api-client (openapi-fetch) for itself.
+    reactDomCopies: 1 + dist.problems.filter((x) => x.includes('bundles its own React')).length,
     leaderboardSvelteKiB: route('mfe', 'leaderboard') - route('mfe', 'jams'),
     leaderboardReactInControlKiB: route('control', 'leaderboard') - route('control', 'jams'),
     note: 'leaderboard rows: JS of a cold load of the leaderboard route minus that of the jam list, per app',
@@ -451,9 +482,18 @@ const comparison = {
     fullCi: ciMinutes,
     note: 'a change to one remote rebuilds and republishes only that remote (buildSeconds per remote); the control rebuilds the whole SPA',
   },
-  deployUnits: { mfe: 6, control: 1 },
+  deployUnits: {
+    mfe: 1 + Object.keys(remotesConfig.remotes).length,
+    control: 1,
+    note: 'units published separately (shell, one per remote); Cloudflare Pages still uploads one site deployment, with only the changed files',
+  },
   configFiles: { mfe: CONFIG.mfe.length, control: CONFIG.control.length },
-  loc: { byUnit: locByUnit, mountContractLoc: mountLoc },
+  loc: {
+    byUnit: locByUnit,
+    mountContractLoc: mountLoc,
+    // Code only the MFE needs: shell (registry, slots, Platform page), build tools, mount adapters.
+    compositionLoc: (locByUnit.shell ?? 0) + (locByUnit.tools ?? 0) + mountLoc,
+  },
   webVitals: vitals?.results ?? null,
   changeScenarios: changes,
 };

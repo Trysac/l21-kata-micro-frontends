@@ -6,6 +6,9 @@
  *   node tools/publish-remote.ts                 every remote and version of registry/remotes.config.json
  *   node tools/publish-remote.ts judging         only the versions of one remote, then the registry
  *   node tools/publish-remote.ts --registry-only only rewrite remotes.json from what is in dist/
+ *
+ * Versions already in dist/ are skipped: a published version is immutable. Add --rebuild only on
+ * a throwaway dist/ (scripts/build-all.ts starts from an empty one, so it builds every version).
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -88,21 +91,31 @@ export function writeRegistry(config: Config): void {
   writeFileSync(join(DIST, 'registry', 'remotes.json'), JSON.stringify(registry, null, 2) + '\n');
 }
 
+/**
+ * Builds the versions of `names` that are not in dist/ yet, then rewrites the registry. A version
+ * already published is never rebuilt (its URL is cached as immutable by browsers): reviews AR-1 and
+ * CR-2. `rebuild` exists only for local experiments on a throwaway dist/.
+ */
 export function publish(
   names: readonly RemoteName[],
   config = loadConfig(),
+  rebuild = false,
 ): Record<string, number> {
   const times: Record<string, number> = {};
   for (const name of names) {
     const c = config.remotes[name];
-    for (const v of versionsOf(c)) times[`${name}@${v}`] = buildRemote(name, v, c.env?.[v] ?? {});
+    for (const v of versionsOf(c)) {
+      if (!rebuild && existsSync(join(DIST, 'remotes', name, v, 'mf-manifest.json'))) continue;
+      times[`${name}@${v}`] = buildRemote(name, v, c.env?.[v] ?? {});
+    }
   }
   writeRegistry(config);
   return times;
 }
 
 if (import.meta.main) {
-  const arg = process.argv[2];
+  const arg = process.argv.slice(2).find((a) => a !== '--rebuild');
+  const rebuild = process.argv.includes('--rebuild');
   const config = loadConfig();
   if (arg === '--registry-only') writeRegistry(config);
   else {
@@ -111,7 +124,7 @@ if (import.meta.main) {
       console.error(`unknown remote ${arg}; one of ${REMOTE_NAMES.join(', ')}`);
       process.exit(2);
     }
-    const times = publish(names, config);
+    const times = publish(names, config, rebuild);
     for (const [k, ms] of Object.entries(times))
       console.log(`published ${k} in ${(ms / 1000).toFixed(1)} s`);
   }

@@ -50,9 +50,12 @@ from the others (ADR-0004).
 
 ## Security
 
-Strict CSP meta (`default-src 'self'`, no inline script or style, no `eval`), same-origin relative
-remote entries only, SHA-384 of every manifest, bus events validated against a schema, security
-headers in `_headers`. See [the threat model](security/threat-model.md).
+Strict CSP, as a meta tag and a header (`default-src 'self'`, no inline script or style, no
+`unsafe-eval`; the federation runtime's Node-only branch contains `eval("require")`, never reached
+in a browser and blocked by the CSP), registry entries that must match
+`../remotes/<name>/<semver>/mf-manifest.json`, SHA-384 of every manifest checked by a fail-closed
+runtime hook (chunks are not hashed yet), bus events validated against a schema, security headers
+in `_headers`. See [the threat model](security/threat-model.md).
 
 ## The control
 

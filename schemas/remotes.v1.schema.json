@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://katajam.example/schemas/remotes.v1.schema.json",
+  "title": "remotes.v1 — the micro-frontend registry (dist/registry/remotes.json)",
+  "description": "One stable version per remote, an optional canary served to a percentage of session buckets, and previous versions for N-1. Entries are relative to remotes.json and always same-origin; integrity is the SHA-384 of the mf-manifest.json bytes. Kept equal to parseRegistry (packages/platform) by tests/unit/contracts.test.ts.",
+  "type": "object",
+  "required": ["schema", "remotes"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "remotes.v1" },
+    "remotes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Entry" }
+    }
+  },
+  "$defs": {
+    "Version": {
+      "type": "object",
+      "required": ["version", "entry", "integrity"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "entry": {
+          "type": "string",
+          "pattern": "^\\.\\./remotes/[a-z]+/\\d+\\.\\d+\\.\\d+/mf-manifest\\.json$"
+        },
+        "integrity": { "type": "string", "pattern": "^sha384-[A-Za-z0-9+/]{64}$" }
+      }
+    },
+    "Entry": {
+      "allOf": [{ "$ref": "#/$defs/Version" }],
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "enum": ["jams", "teams", "submissions", "judging", "leaderboard"] },
+        "version": true,
+        "entry": true,
+        "integrity": true,
+        "canary": {
+          "allOf": [{ "$ref": "#/$defs/Version" }],
+          "type": "object",
+          "required": ["percent"],
+          "properties": {
+            "version": true,
+            "entry": true,
+            "integrity": true,
+            "percent": { "type": "number", "minimum": 0, "maximum": 100 }
+          },
+          "additionalProperties": false
+        },
+        "previous": { "type": "array", "items": { "$ref": "#/$defs/Version" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

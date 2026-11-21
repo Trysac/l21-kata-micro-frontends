@@ -63,7 +63,12 @@ const JAM_PAGES: Record<string, RouteName> = {
 /** `#/jams/tiny-worlds-2027/judging` → `{ name: 'judging', params: { slug } }`. */
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '').replace(/\/+$/, '') || '/';
-  const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  let parts: string[];
+  try {
+    parts = path.split('/').filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return { name: 'not-found', params: {} }; // malformed %-escape (code review CR-5)
+  }
   if (parts.length === 0) return { name: 'jams', params: {} };
   const [head, slug, page, ...rest] = parts;
   if (head === 'jams' && slug && !page && rest.length === 0)
@@ -132,6 +137,9 @@ export interface Registry {
 
 const SEMVER = /^\d+\.\d+\.\d+$/;
 const INTEGRITY = /^sha384-[A-Za-z0-9+/]{64}$/;
+/** Only `../remotes/<name>/<semver>/mf-manifest.json`: same origin by construction (security
+ * review SR-3: `//host/…` and `/\\host/…` used to pass a scheme-only check). */
+const ENTRY = /^\.\.\/remotes\/[a-z]+\/\d+\.\d+\.\d+\/mf-manifest\.json$/;
 
 function isVersion(v: unknown): v is RemoteVersion {
   const o = v as Partial<RemoteVersion> | null;
@@ -139,8 +147,7 @@ function isVersion(v: unknown): v is RemoteVersion {
     typeof o?.version === 'string' &&
     SEMVER.test(o.version) &&
     typeof o.entry === 'string' &&
-    o.entry.endsWith('mf-manifest.json') &&
-    !/^[a-z]+:/i.test(o.entry) &&
+    ENTRY.test(o.entry) &&
     typeof o.integrity === 'string' &&
     INTEGRITY.test(o.integrity)
   );
@@ -289,13 +296,16 @@ export function sessionId(storage: Pick<Storage, 'getItem' | 'setItem'> = sessio
   }
 }
 
-/** Teams this browser created or joined, per jam (the API has no "my teams" read). */
+/** The team a user created or joined, per jam (the API has no "my teams" read). Keyed by user, so
+ * another account in the same tab never inherits it (code review CR-4). */
 export function myTeam(
   slug: string,
+  userId: string | undefined,
   storage: Pick<Storage, 'getItem'> = sessionStorage,
 ): string | null {
+  if (!userId) return null;
   try {
-    return storage.getItem(`katajam-team:${slug}`);
+    return storage.getItem(`katajam-team:${userId}:${slug}`);
   } catch {
     return null;
   }
@@ -303,12 +313,14 @@ export function myTeam(
 
 export function setMyTeam(
   slug: string,
+  userId: string | undefined,
   teamId: string | null,
   storage: Pick<Storage, 'setItem' | 'removeItem'> = sessionStorage,
 ): void {
+  if (!userId) return;
   try {
-    if (teamId) storage.setItem(`katajam-team:${slug}`, teamId);
-    else storage.removeItem(`katajam-team:${slug}`);
+    if (teamId) storage.setItem(`katajam-team:${userId}:${slug}`, teamId);
+    else storage.removeItem(`katajam-team:${userId}:${slug}`);
   } catch {
     /* ignore */
   }

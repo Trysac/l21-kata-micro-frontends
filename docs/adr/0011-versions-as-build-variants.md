@@ -16,5 +16,9 @@ version `env` (for example `JUDGING_UI=select|stars`, the visible difference bet
 
 ## Consequences
 
-Older versions in this repo carry today's fixes; in production a version directory is immutable
-(`Cache-Control: immutable` in `_headers`) and is never overwritten. The runbook says so.
+Older versions in this repo carry today's fixes: jams 1.6.0 and 1.7.0 are byte-identical, and
+judging 1.0.0 and 1.1.0 differ only in their label. N-1 tests therefore prove that the shell mounts
+every listed version, not that an old build still fits today's contract; building old versions
+from their git tags would (reviews AR-2, CR-3). `tools/publish-remote.ts` never rebuilds a version
+that is already in `dist/` (`--rebuild` only for a throwaway dist), so a deploy cannot change the
+bytes behind a published URL (reviews AR-1, CR-2).

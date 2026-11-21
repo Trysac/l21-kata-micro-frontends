@@ -20,6 +20,9 @@ desired state.
 
 ## Consequences
 
-The manifest is integrity-checked, the chunks it names are content-hashed file names under an
-immutable path. Subresource Integrity on the chunks themselves is a possible next step (rspack's
-SRI plugin), not done in v1.
+Only the manifest is integrity-checked; the remote entry and the chunks it names load without a
+hash check (their content-hashed names are names, not verification). Since `remotes.json` lives on
+the same host, the check catches a wrong or stale manifest, not a compromised host. The hook fails
+closed: a manifest URL that is not in the registry is refused (security review SR-4). Manifests are
+served `no-cache`, chunks `immutable`. Subresource Integrity on chunks (rspack's SRI plugin) is the
+next step, not done in v1.

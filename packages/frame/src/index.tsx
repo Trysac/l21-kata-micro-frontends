@@ -24,21 +24,38 @@ export const API_BASE = '/api/v1';
  * Starts the in-browser KataJam core (L13's service worker) and waits until it controls the
  * page, so the first /api/v1 request is answered by it.
  */
+const RELOADED = 'katajam-core-reloaded';
+
 export async function startCore(): Promise<void> {
   if (!('serviceWorker' in navigator))
     throw new Error('This browser has no service workers: the demo backend cannot run.');
-  await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+  await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
   await navigator.serviceWorker.ready;
-  if (!navigator.serviceWorker.controller)
-    await new Promise<void>((resolve) => {
+  if (!navigator.serviceWorker.controller) {
+    // A fresh install claims the page (controllerchange). After a hard reload (Shift+Reload) the
+    // worker is already active and never claims it: reload once, normally (code review CR-1).
+    const claimed = await new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => {
+        resolve(false);
+      }, 4000);
       navigator.serviceWorker.addEventListener(
         'controllerchange',
         () => {
-          resolve();
+          clearTimeout(timer);
+          resolve(true);
         },
         { once: true },
       );
     });
+    if (!claimed) {
+      if (sessionStorage.getItem(RELOADED) === '1')
+        throw new Error('The demo backend could not take control of this page. Reload it.');
+      sessionStorage.setItem(RELOADED, '1');
+      location.reload();
+      await new Promise(() => undefined);
+    }
+  }
+  sessionStorage.removeItem(RELOADED);
   // Warm the core: its first request loads the demo seed; start that before any screen asks.
   void fetch(`${API_BASE}/jams?limit=1`).catch(() => undefined);
 }

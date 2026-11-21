@@ -6,6 +6,7 @@
  *   5. _headers and build times (.cache/build-times.json)
  * `--if-missing` skips when dist/ is complete. Builds run one at a time (laptop limit).
  */
+import { CSP } from '../tools/rsbuild-remote.ts';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -73,7 +74,7 @@ copyFileSync(join(root, 'apps', 'shell', 'public', 'favicon.svg'), join(dist, 'f
 
 writeFileSync(
   join(dist, '_headers'),
-  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: frame-ancestors 'none'\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n/registry/*\n  Cache-Control: no-cache\n/remotes/*\n  Cache-Control: public, max-age=31536000, immutable\n/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/control/static/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: ${CSP}; frame-ancestors 'none'\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/sw.js\n  Cache-Control: no-cache\n/registry/*\n  Cache-Control: no-cache\n/remotes/:name/:version/mf-manifest.json\n  Cache-Control: no-cache\n/remotes/:name/:version/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/core/*\n  Cache-Control: no-cache\n/static/*\n  Cache-Control: public, max-age=31536000, immutable\n/control/static/*\n  Cache-Control: public, max-age=31536000, immutable\n`,
 );
 mkdirSync(join(root, '.cache'), { recursive: true });
 writeFileSync(join(root, '.cache', 'build-times.json'), JSON.stringify(times, null, 2));

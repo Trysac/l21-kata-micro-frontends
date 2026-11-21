@@ -33,6 +33,9 @@ const APPS = [
   { name: 'control', base: '/control/' },
 ] as const;
 
+// A fixed session id whose canary bucket for judging is 45 (stable): measurements never mix the
+// 20 % canary into the stable figures (code review CR-9).
+const PIN_STABLE = `try { if (!sessionStorage.getItem('katajam-sid')) sessionStorage.setItem('katajam-sid', 'measure-stable-1'); } catch {}`;
 const WEB_VITALS = readFileSync('node_modules/web-vitals/dist/web-vitals.iife.js', 'utf8');
 // Collects the vitals in window.__vitals. Event timing with a 16 ms threshold backs up web-vitals,
 // which reports INP only for interactions of 40 ms or more.
@@ -82,6 +85,7 @@ async function run(app: (typeof APPS)[number], journey: Journey): Promise<Sample
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ ...devices['Pixel 7'] });
+    await context.addInitScript(PIN_STABLE);
     await context.addInitScript(PROBE);
     let page = await context.newPage();
     if (journey === 'home-repeat') {

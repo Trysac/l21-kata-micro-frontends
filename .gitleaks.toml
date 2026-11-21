@@ -1,7 +1,7 @@
-# gitleaks configuration for l54-webxr-galeria-assets.
+# gitleaks configuration for l21-kata-micro-frontends.
 # Extends the default ruleset; only example files and documented placeholders are allow-listed,
 # never live values. A finding fails `pnpm run ci` and therefore the pre-push hook.
-title = "l54-webxr-galeria-assets"
+title = "l21-kata-micro-frontends"
 
 [extend]
 useDefault = true

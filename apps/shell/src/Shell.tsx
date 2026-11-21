@@ -10,6 +10,7 @@ import { Account, API_BASE, Frame, NotFound, SignIn } from '@katajam/frame';
 import {
   canaryBucket,
   loadSession,
+  parseOverrides,
   parseRoute,
   ROUTE_REMOTE,
   routePath,
@@ -79,6 +80,11 @@ export function Shell({
     { href: routePath('platform'), label: 'Platform', current: route.name === 'platform' },
   ];
   const remote = ROUTE_REMOTE[route.name];
+  // Versions pinned by ?mfe= or the Platform page are always visible (security review SR-5: a
+  // shared link must not silently keep someone on an older version).
+  const pinned = Object.entries({ ...storedOverrides(), ...parseOverrides(location.search) }).map(
+    ([name, version]) => `mfe-${name}@${version}`,
+  );
   return (
     <Frame
       title="KataJam · micro-frontends"
@@ -96,6 +102,12 @@ export function Shell({
         </p>
       }
     >
+      {pinned.length ? (
+        <Alert>
+          This tab runs pinned versions: {pinned.join(', ')}.{' '}
+          <a href={routePath('platform')}>Change them on the Platform page</a>.
+        </Alert>
+      ) : null}
       {remote ? (
         <RemoteSlot
           key={`${remote}:${slug ?? ''}:${session?.token ?? ''}`}

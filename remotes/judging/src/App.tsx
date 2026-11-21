@@ -197,7 +197,7 @@ function RatingForm({
       </div>
       {msg ? <Alert tone={msg.tone}>{msg.text}</Alert> : null}
       <div className="kj-actions">
-        <Button variant="primary" busy={busy} onClick={() => void save()}>
+        <Button variant="primary" busy={busy || existing.loading} onClick={() => void save()}>
           Save rating
         </Button>
         {existing.data ? (

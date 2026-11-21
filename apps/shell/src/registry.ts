@@ -59,7 +59,11 @@ registerPlugins([
     name: 'katajam-integrity',
     fetch(url: string, init: RequestInit) {
       const picked = byManifest.get(new URL(url, location.href).toString());
-      return picked ? verifiedFetch(picked, url, init) : undefined;
+      if (picked) return verifiedFetch(picked, url, init);
+      // Fail closed: a manifest the registry did not list is never fetched (security review SR-4).
+      if (url.includes('mf-manifest.json'))
+        return Promise.reject(new Error(`unlisted remote manifest: ${url}`));
+      return undefined;
     },
   },
 ]);

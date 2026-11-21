@@ -12,7 +12,8 @@ export interface BusEvents {
 export type BusEventName = keyof BusEvents;
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
-const SLUG = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
+// The contract's Slug (vendor/katajam-spec/schemas/common.schema.json).
+const SLUG = /^[a-z0-9][a-z0-9-]{2,63}$/;
 
 /** Validators, kept equal to bus-events.schema.json by a unit test. */
 export const VALIDATORS: { [K in BusEventName]: (d: unknown) => d is BusEvents[K] } = {

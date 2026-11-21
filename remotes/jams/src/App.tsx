@@ -114,7 +114,9 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
           { key: 'theme', name: 'Theme', weight: 1 },
         ],
         schedule: DEFAULT_SCHEDULE,
-        ...(aiUsage ? { aiUsageCriterion: { enabled: true, weight: Number(aiUsageWeight) } } : {}),
+        ...(aiUsage && aiPolicy !== 'forbidden'
+          ? { aiUsageCriterion: { enabled: true, weight: Number(aiUsageWeight) } }
+          : {}),
       },
     });
     setBusy(false);

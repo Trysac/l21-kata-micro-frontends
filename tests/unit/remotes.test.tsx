@@ -201,7 +201,7 @@ describe('mfe-teams', () => {
       await new Promise((r) => setTimeout(r, 30));
     });
     await settle();
-    expect(sessionStorage.getItem(`katajam-team:${JAM.slug}`)).toBe('team_9');
+    expect(sessionStorage.getItem(`katajam-team:u1:${JAM.slug}`)).toBe('team_9');
     expect(c.events).toEqual([
       { type: 'katajam:team-changed', detail: { jamSlug: JAM.slug, teamId: 'team_9' } },
     ]);
@@ -219,7 +219,7 @@ describe('mfe-submissions', () => {
     expect(el.textContent).toContain('Join a team first');
   });
   it('loads the team submission across pages', async () => {
-    sessionStorage.setItem(`katajam-team:${JAM.slug}`, 'team_1');
+    sessionStorage.setItem(`katajam-team:u1:${JAM.slug}`, 'team_1');
     route = (_m, path) => {
       if (path.includes('/submissions'))
         return path.includes('cursor=p2')

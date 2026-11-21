@@ -64,7 +64,7 @@ test('a remote with a broken entry shows an accessible fallback; the rest works'
   await expect(page.getByRole('table')).toBeVisible();
 });
 
-test('a manifest that does not match its SHA-384 is never registered', async ({ page }) => {
+test('a manifest that does not match its SHA-384 is never loaded', async ({ page }) => {
   await page.route('**/remotes/leaderboard/**/mf-manifest.json', async (route) => {
     const res = await route.fetch();
     await route.fulfill({ response: res, body: `${await res.text()} ` });

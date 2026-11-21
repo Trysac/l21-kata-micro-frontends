@@ -32,7 +32,26 @@ function idempotencyKey(): string {
 export function createApi(opts: ClientOptions) {
   // openapi-fetch joins baseUrl with the spec paths, which already start with /api/v1.
   const baseUrl = opts.apiBase.replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
-  const client = createClient<paths>({ baseUrl, ...(opts.fetch ? { fetch: opts.fetch } : {}) });
+  const base = opts.fetch ?? ((r: Request) => globalThis.fetch(r));
+  // A rejected fetch (offline, worker not ready) becomes a 503 problem+json, so every caller goes
+  // through its error branch instead of an unhandled rejection (code review CR-11).
+  const fetchOrProblem = async (r: Request): Promise<Response> => {
+    try {
+      return await base(r);
+    } catch {
+      return new Response(
+        JSON.stringify({
+          type: 'about:blank',
+          title: 'Network error',
+          status: 503,
+          code: 'network-error',
+          detail: 'The demo backend could not be reached. Reload the page and try again.',
+        }),
+        { status: 503, headers: { 'content-type': 'application/problem+json' } },
+      );
+    }
+  };
+  const client = createClient<paths>({ baseUrl, fetch: fetchOrProblem });
   const auth: Middleware = {
     onRequest({ request }) {
       if (opts.token) request.headers.set('authorization', `Bearer ${opts.token}`);

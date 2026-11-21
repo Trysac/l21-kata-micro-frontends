@@ -9,9 +9,9 @@ import { myTeam, routePath, setMyTeam, type MountContext } from '@katajam/platfo
 
 export default function TeamsApp({ ctx }: { ctx: MountContext }) {
   const slug = ctx.params.slug ?? '';
-  const [teamId, setTeamId] = useState<string | null>(() => myTeam(slug));
+  const [teamId, setTeamId] = useState<string | null>(() => myTeam(slug, ctx.session?.user.id));
   const change = (id: string | null) => {
-    setMyTeam(slug, id);
+    setMyTeam(slug, ctx.session?.user.id, id);
     setTeamId(id);
     ctx.bus.emit('katajam:team-changed', { jamSlug: slug, teamId: id });
   };
