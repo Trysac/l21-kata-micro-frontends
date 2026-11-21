@@ -212,6 +212,77 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
   );
 }
 
+/** CS4: the owner extends the submission deadline; later phases shift with it. */
+function ExtendDeadline({
+  ctx,
+  slug,
+  onExtended,
+}: {
+  ctx: MountContext;
+  slug: string;
+  onExtended: () => void;
+}) {
+  const [amount, setAmount] = useState('2');
+  const [unit, setUnit] = useState<'hours' | 'days'>('hours');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
+
+  async function submit(ev: SubmitEvent) {
+    ev.preventDefault();
+    setBusy(true);
+    const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
+    const n = Number(amount);
+    const { error } = await api.POST('/api/v1/jams/{slug}/deadline-extensions', {
+      params: { path: { slug } },
+      body: { extendBy: unit === 'hours' ? { hours: n } : { days: n }, reason },
+    });
+    setBusy(false);
+    if (error) {
+      setMsg({ tone: 'error', text: problemMessage(error) });
+      return;
+    }
+    setMsg({ tone: 'success', text: `Deadline extended by ${amount} ${unit}.` });
+    onExtended();
+  }
+
+  return (
+    <form className="kj-stack" onSubmit={(e) => void submit(e)}>
+      <TextField
+        label="Extend the deadline by"
+        type="number"
+        min={1}
+        max={14}
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
+        required
+      />
+      <SelectField
+        label="Unit"
+        hint="Days keep the wall-clock time in the jam's time zone, across daylight saving changes."
+        value={unit}
+        onChange={(e) => setUnit(e.target.value as 'hours' | 'days')}
+        options={[
+          { value: 'hours', label: 'Hours' },
+          { value: 'days', label: 'Days' },
+        ]}
+      />
+      <TextField
+        label="Reason"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        required
+      />
+      {msg ? <Alert tone={msg.tone}>{msg.text}</Alert> : null}
+      <div className="kj-actions">
+        <Button type="submit" busy={busy}>
+          Extend deadline
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const jam = useAsync(async () => {
@@ -266,6 +337,21 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           </dd>
           <dt>Judging ends</dt>
           <dd>{j.schedule.judgingEndsAt}</dd>
+          {j.extensions?.length ? (
+            <>
+              <dt>Extensions</dt>
+              <dd>
+                {j.extensions
+                  .map((x) => {
+                    const by = Object.entries(x.extendBy)
+                      .map(([k, v]) => `${String(v)} ${k}`)
+                      .join(' ');
+                    return `+${by}: ${x.reason}`;
+                  })
+                  .join('; ')}
+              </dd>
+            </>
+          ) : null}
           <dt>Judge weights</dt>
           <dd>
             {j.judgeWeights
@@ -300,6 +386,9 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           <Button variant="primary" busy={busy} onClick={() => void advance()}>
             Advance to {phaseLabel(next)}
           </Button>
+          {j.phase === 'registration' || j.phase === 'running' ? (
+            <ExtendDeadline ctx={ctx} slug={slug} onExtended={jam.reload} />
+          ) : null}
         </Card>
       ) : null}
       {msg ? <Alert tone={msg.tone}>{msg.text}</Alert> : null}

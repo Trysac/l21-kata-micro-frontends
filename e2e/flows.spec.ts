@@ -431,6 +431,23 @@ test.describe('common flows @flow', () => {
     await expect(page.getByText('Staff ×1, guest ×4')).toBeVisible();
   });
 
+  test('CS4 the owner extends the deadline of a running jam', async ({ page }) => {
+    await ready(page);
+    const org = await token(page, 'organizer', handle('org'));
+    const slug = handle('late');
+    await jamIn(page, org, slug, 'running');
+    await signIn(page, 'organizer', org.handle);
+    await page.goto(`#/jams/${slug}`);
+    await expect(page.getByText('2027-04-03T21:00:00Z')).toBeVisible();
+    await page.getByLabel('Extend the deadline by').fill('2');
+    await page.getByLabel('Unit').selectOption('hours');
+    await page.getByLabel('Reason').fill('Server outage');
+    await page.getByRole('button', { name: 'Extend deadline' }).click();
+    await expect(page.getByText('Deadline extended by 2 hours.')).toBeVisible();
+    await expect(page.getByText('2027-04-03T23:00:00Z')).toBeVisible();
+    await expect(page.getByText('+2 hours: Server outage')).toBeVisible();
+  });
+
   test('accessibility of the main views', async ({ page }) => {
     await ready(page);
     await checkA11y(page, 'jams');
