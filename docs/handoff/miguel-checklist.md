@@ -10,8 +10,7 @@ Everything below needs Miguel's accounts or decisions. The factory left exact co
    (docs/deploy.md). Subdomain proposed: `mfe`. Then set `links.demo` in `portfolio.yaml`.
 3. **Repository visibility**: private by your rule; wave 2 rule 3 would make it public at §9.
    `portfolio.yaml` has `visibility: private` and `draft: true` until you decide.
-4. **Tag of L13**: the core is pinned to L13 commit `00e684a` because L13 has no release tag yet;
-   when it gets one, follow "Update the L13 core" in docs/runbook.md.
+4. **Tag of L13**: done in v1.0.1, the core is pinned to L13 `v1.0.0` (62d6838).
 5. **Firefox and WebKit runs**: `E2E_ENGINES=all pnpm e2e` on a machine where Playwright's
    Firefox and WebKit start (only Chromium was run on this laptop).
 6. **English review** of the UI texts and the README.

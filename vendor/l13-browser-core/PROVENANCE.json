@@ -1,13 +1,14 @@
 {
   "schema": "l13-browser-core-provenance.v1",
   "source": "https://github.com/Trysac/l13-kata-hexagonal-ddd",
-  "commit": "00e684aa21d2f9b398512d05f6bc3e3f944f81c0",
+  "tag": "v1.0.0",
+  "commit": "62d68382a711f1a105cd4e6637744f9f72627a60",
   "build": "pnpm exec vite build --config apps/browser-demo/vite.sw.config.ts (L13 Makefile target `demo`, service-worker half)",
   "built_with": "Node 24.22.3, vite 8.3.8, on 2026-11-21",
   "license": "MIT (same owner); see LICENSE",
   "spec": "spec-v1.0.0 (63b4433)",
   "files": {
-    "l13-sw.js": "dc3dcf08c839eaa52f5ae8ffda60c72dbead83db1f4fdb264e2ffdabcfd2442d",
+    "l13-sw.js": "d5618d3a16a9d94e5c393be941986a1b1c54fcb17abad5c75fa863fbb5f83b02",
     "demo-seed.ndjson": "8ac6bce21cb1d1d896aebc1318b646f2d7113bd08f6888f4121c483061252c15"
   },
   "renamed": {

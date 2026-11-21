@@ -11,7 +11,7 @@ flowchart TB
   SH --> S[mfe-submissions 1.1]
   SH --> V[mfe-judging 1.1 · canary 2.1 at 20 %]
   SH --> L[mfe-leaderboard 1.0 · Svelte custom element]
-  J & T & S & V & L -->|fetch /api/v1| SW[service worker · L13 core 00e684a]
+  J & T & S & V & L -->|fetch /api/v1| SW[service worker · L13 core v1.0.0]
   DS[[ds · bus · api-client · platform]] -.build time.-> SH & J & T & S & V
   C[control SPA · /control/] -.imports the remotes' App components.-> J & T & S & V
   C --> SW
