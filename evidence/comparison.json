@@ -1,0 +1,260 @@
+{
+  "schema": "l21-comparison.v1",
+  "commit": "a312dd7",
+  "measuredAt": "2026-11-21T10:39:16Z",
+  "kibPerRoute": {
+    "mfe": {
+      "jams": 133.1,
+      "jam": 133.1,
+      "team": 132.4,
+      "submission": 132.6,
+      "judging": 132.5,
+      "leaderboard": 152.3
+    },
+    "control": {
+      "jams": 77.2,
+      "jam": 77.2,
+      "team": 76.4,
+      "submission": 76.6,
+      "judging": 76.9,
+      "leaderboard": 76
+    }
+  },
+  "bundles": {
+    "shellInitialKiB": 112.6,
+    "votingRouteKiB": 132.3,
+    "controlTotalKiB": 82.4,
+    "perRemoteKiB": {
+      "jams@1.4.0": 20.1,
+      "teams@1.0.0": 19.4,
+      "submissions@1.1.0": 19.6,
+      "judging@1.0.0": 19.5,
+      "judging@2.0.0": 19.6,
+      "leaderboard@1.0.0": 16.1
+    }
+  },
+  "duplicates": {
+    "reactCopies": 1,
+    "leaderboardSvelteKiB": 19.200000000000017,
+    "leaderboardReactInControlKiB": -1.2000000000000028,
+    "note": "leaderboard rows: JS added by opening the leaderboard after the jam list, per app"
+  },
+  "buildSeconds": {
+    "shell": 1.1,
+    "remote jams@1.4.0": 1.2,
+    "remote teams@1.0.0": 1.1,
+    "remote submissions@1.1.0": 1,
+    "remote judging@1.0.0": 1.1,
+    "remote judging@2.0.0": 1,
+    "remote leaderboard@1.0.0": 1.2,
+    "remotes total": 6.6,
+    "control": 1
+  },
+  "ciMinutes": {
+    "fullCi": 0.97,
+    "note": "a change to one remote rebuilds and republishes only that remote (buildSeconds per remote); the control rebuilds the whole SPA"
+  },
+  "deployUnits": {
+    "mfe": 6,
+    "control": 1
+  },
+  "configFiles": {
+    "mfe": 15,
+    "control": 2
+  },
+  "loc": {
+    "byUnit": {
+      "shell": 409,
+      "mfe-jams": 270,
+      "mfe-teams": 198,
+      "mfe-submissions": 216,
+      "mfe-judging": 226,
+      "mfe-leaderboard": 128,
+      "control-spa": 234,
+      "packages/platform": 282,
+      "packages/bus": 73,
+      "packages/api-client": 104,
+      "packages/ds": 563,
+      "packages/frame": 290,
+      "tools": 188
+    },
+    "mountContractLoc": 123
+  },
+  "webVitals": [
+    {
+      "app": "mfe",
+      "journey": "home",
+      "lcp": 2396,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 2404,
+          "inp": 64
+        },
+        {
+          "lcp": 2396,
+          "inp": 64
+        },
+        {
+          "lcp": 2396,
+          "inp": 64
+        },
+        {
+          "lcp": 2392,
+          "inp": 64
+        },
+        {
+          "lcp": 2404,
+          "inp": 64
+        }
+      ],
+      "pass": false
+    },
+    {
+      "app": "mfe",
+      "journey": "home-repeat",
+      "lcp": 1352,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 1352,
+          "inp": 64
+        },
+        {
+          "lcp": 1372,
+          "inp": 64
+        },
+        {
+          "lcp": 1344,
+          "inp": 64
+        },
+        {
+          "lcp": 1356,
+          "inp": 64
+        },
+        {
+          "lcp": 1352,
+          "inp": 56
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "mfe",
+      "journey": "voting",
+      "lcp": 2248,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 2248,
+          "inp": 88
+        },
+        {
+          "lcp": 2236,
+          "inp": 56
+        },
+        {
+          "lcp": 2240,
+          "inp": 88
+        },
+        {
+          "lcp": 2252,
+          "inp": 56
+        },
+        {
+          "lcp": 2260,
+          "inp": 64
+        }
+      ],
+      "pass": false
+    },
+    {
+      "app": "control",
+      "journey": "home",
+      "lcp": 1960,
+      "inp": 40,
+      "samples": [
+        {
+          "lcp": 1956,
+          "inp": 40
+        },
+        {
+          "lcp": 1964,
+          "inp": 40
+        },
+        {
+          "lcp": 1960,
+          "inp": 40
+        },
+        {
+          "lcp": 1940,
+          "inp": 40
+        },
+        {
+          "lcp": 2008,
+          "inp": 40
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "control",
+      "journey": "home-repeat",
+      "lcp": 916,
+      "inp": 40,
+      "samples": [
+        {
+          "lcp": 900,
+          "inp": 40
+        },
+        {
+          "lcp": 920,
+          "inp": 40
+        },
+        {
+          "lcp": 916,
+          "inp": 40
+        },
+        {
+          "lcp": 988,
+          "inp": 40
+        },
+        {
+          "lcp": 908,
+          "inp": 40
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "control",
+      "journey": "voting",
+      "lcp": 1736,
+      "inp": 96,
+      "samples": [
+        {
+          "lcp": 1708,
+          "inp": 88
+        },
+        {
+          "lcp": 1744,
+          "inp": 96
+        },
+        {
+          "lcp": 1736,
+          "inp": 96
+        },
+        {
+          "lcp": 1748,
+          "inp": 96
+        },
+        {
+          "lcp": 1732,
+          "inp": 96
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "changeScenarios": null
+}

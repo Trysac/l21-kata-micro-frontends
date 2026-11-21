@@ -13,7 +13,8 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.005 } },
-  snapshotPathTemplate: 'e2e/__screenshots__/{testFilePath}/{arg}-{projectName}{ext}',
+  // One baseline per page for both apps (e2e/visual.spec.ts): same pixels or a failure.
+  snapshotPathTemplate: 'e2e/__screenshots__/{arg}{ext}',
   reporter: [['list'], ['json', { outputFile: '.cache/playwright.json' }]],
   use: { locale: 'en-GB', timezoneId: 'America/Lima', serviceWorkers: 'allow' },
   webServer: {
@@ -27,7 +28,7 @@ export default defineConfig({
     {
       name: 'control',
       use: { ...devices['Desktop Chrome'], baseURL: `${BASE}/control/` },
-      grep: /@flow|@control/,
+      grep: /@flow|@control|@visual/,
     },
     { name: 'mfe-mobile', use: { ...devices['Pixel 7'], baseURL: `${BASE}/` }, grep: /@mobile/ },
     ...(on('webkit')

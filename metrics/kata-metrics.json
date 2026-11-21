@@ -1,0 +1,126 @@
+{
+  "schema": "kata-metrics.v1",
+  "kata": {
+    "id": "l21-kata-micro-frontends",
+    "architecture": "micro-frontends",
+    "specVersion": "1.0.0",
+    "commit": "a312dd7",
+    "measuredAt": "2026-11-21T10:39:16Z",
+    "runner": {
+      "os": "Windows_NT (local laptop)",
+      "cpu": "AMD Ryzen 5 7520U with Radeon Graphics",
+      "vcpu": 8,
+      "memoryGb": 14,
+      "shared": true
+    }
+  },
+  "conformance": {
+    "hurlPassPct": 0,
+    "hurlTotal": 0,
+    "schemathesisFailures": 0,
+    "raceInvariantsExact": false,
+    "zapHighAlerts": null,
+    "e2ePassPct": 91.3
+  },
+  "artifact": {
+    "depsDirect": 5
+  },
+  "code": {
+    "loc": 2947,
+    "coveragePct": 100
+  },
+  "web": {
+    "initialJsGzipKiB": 112.6,
+    "lcpMs": 2396,
+    "inpMs": 64,
+    "buildSeconds": 7.7
+  },
+  "r2": {
+    "conformance": {
+      "hurlPassed": 0,
+      "hurlTotal": 0,
+      "changeScenariosPassed": [],
+      "eventsChecked": 0,
+      "eventsInvalid": 0,
+      "prodModeChecked": true
+    },
+    "load": {
+      "profile": "judging-rush",
+      "runs": 5,
+      "vus": 200,
+      "duration": "5m"
+    },
+    "size": {
+      "locByUnit": {
+        "shell": 409,
+        "mfe-jams": 270,
+        "mfe-teams": 198,
+        "mfe-submissions": 216,
+        "mfe-judging": 226,
+        "mfe-leaderboard": 128,
+        "packages/platform": 282,
+        "packages/bus": 73,
+        "packages/api-client": 104,
+        "packages/ds": 563,
+        "packages/frame": 290,
+        "tools": 188
+      },
+      "files": 15
+    },
+    "structure": {
+      "dependencyRuleViolations": 0,
+      "cycles": 0
+    },
+    "change": []
+  },
+  "pending": [
+    {
+      "metric": "/conformance/hurlPassPct",
+      "reason": "frontend kata: the API is the L13 core in a service worker; Hurl runs against L13, not here. 0 and hurlTotal 0 are placeholders the schema requires"
+    },
+    {
+      "metric": "/conformance/schemathesisFailures",
+      "reason": "not applicable to a frontend kata; 0 is a placeholder the schema requires"
+    },
+    {
+      "metric": "/conformance/raceInvariantsExact",
+      "reason": "judging-rush is a backend profile; false means not verified, not failed"
+    },
+    {
+      "metric": "/conformance/zapHighAlerts",
+      "reason": "ZAP needs Docker (not used on this laptop)"
+    },
+    {
+      "metric": "/r2/load",
+      "reason": "no server: judging-rush applies to the backend katas; the values are the planned profile, not a run"
+    },
+    {
+      "metric": "/runtime",
+      "reason": "no server process: runtime figures belong to the backend katas"
+    },
+    {
+      "metric": "/artifact/imageMiB",
+      "reason": "static site, no container image"
+    },
+    {
+      "metric": "/r2/cost",
+      "reason": "static hosting: fixed cost 0, no capacity formula"
+    },
+    {
+      "metric": "/r2/quality/mutationScoreCorePct",
+      "reason": "StrykerJS not run in this kata"
+    },
+    {
+      "metric": "/web/cls",
+      "reason": "CLS not collected by scripts/eval.ts in v1"
+    },
+    {
+      "metric": "/r2/change",
+      "reason": "run scripts/measure-change.ts"
+    },
+    {
+      "metric": "/factory",
+      "reason": "devlog/sessions.jsonl has no closed session yet"
+    }
+  ]
+}
