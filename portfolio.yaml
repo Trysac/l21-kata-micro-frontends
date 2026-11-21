@@ -26,6 +26,13 @@ outcomes:
 evidence:
   - { kind: eval, source: evidence/web-vitals.json, date: '2026-11-21' }
   - { kind: other, source: evidence/kata-metrics.json, date: '2026-11-21' }
+media:
+  cover: docs/img/preview.png
+  gallery:
+    - docs/img/jam-dark.png
+    - docs/img/platform-dark.png
+    - docs/img/jam-mobile-light.png
+    - docs/img/judging-mobile-dark.png
 highlights: [module-federation, runtime-composition, canary-release, fault-isolation]
 visibility: private
 draft: true
