@@ -215,6 +215,7 @@
   .kj-scores {
     display: grid;
     gap: var(--space-3);
+    margin-top: var(--space-3);
   }
   .kj-stars {
     border: 0;
@@ -225,12 +226,84 @@
     font-weight: 600;
     margin-bottom: var(--space-1);
   }
+  /* Five-star control: native radios (visually hidden, still focusable), stars filled up to the
+     chosen value. */
+  .kj-stars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .kj-stars legend {
+    width: 100%;
+  }
   .kj-stars label {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
+    justify-content: center;
     min-height: 44px;
     min-width: 44px;
-    margin-right: var(--space-2);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--border);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+  .kj-stars label.is-on {
+    color: var(--warning, #b7791f);
+  }
+  .kj-stars label:hover {
+    color: var(--accent);
+  }
+  .kj-stars label:has(input:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .kj-stars__value {
+    margin-left: var(--space-2);
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: var(--size-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  /* UX audit 2026-11-21: lead text, section links as secondary buttons, fields that fit their card. */
+  .kj-lead {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--text-muted);
+    font-size: var(--size-text-lg);
+  }
+  .kj-sections ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .kj-sections a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .kj-sections a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .kj-field {
+    min-width: 0;
+  }
+  .kj-field input,
+  .kj-field textarea,
+  .kj-field select {
+    width: 100%;
+    max-width: 100%;
   }
 }

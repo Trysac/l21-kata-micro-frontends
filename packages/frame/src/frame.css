@@ -34,19 +34,38 @@
   .kj-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1) var(--space-1);
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .kj-nav a {
-    display: inline-block;
-    padding: var(--space-2) 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: var(--space-2);
     color: var(--text);
+    text-decoration: none;
+  }
+  .kj-nav a:hover {
+    color: var(--accent);
+    text-decoration: underline;
   }
   .kj-nav a[aria-current='page'] {
     color: var(--accent);
     font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  /* UX audit 2026-11-21: 44 px targets for the frame's links (WCAG 2.5.5). */
+  .kj-skip,
+  .kj-brand,
+  .kj-user a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .kj-user {
     display: flex;
@@ -54,9 +73,11 @@
     align-items: center;
     margin-left: auto;
   }
+  /* The footer starts below the first screen, so a remote that mounts after the frame does not
+     push it in view (no layout shift); same on both apps. */
   .kj-main {
     padding-block: var(--space-6) var(--space-12);
-    min-height: 60vh;
+    min-height: calc(100vh - 65px);
   }
   .kj-main:focus {
     outline: none;
@@ -69,5 +90,24 @@
   }
   .kj-slot {
     min-height: 200px;
+  }
+  .kj-main > .kj-alert {
+    margin-bottom: var(--space-4);
+  }
+  /* Phones: the navigation is one row that scrolls sideways instead of three wrapped rows. */
+  @media (max-width: 639px) {
+    .kj-bar > nav {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .kj-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      scrollbar-width: thin;
+    }
+    .kj-nav a {
+      white-space: nowrap;
+    }
   }
 }
