@@ -2,8 +2,8 @@
   "$comment": "Published versions per remote (desired state of dist/registry/remotes.json). Each version is built from source; env sets the UI variant of older versions. tools/publish-remote.ts updates one remote without rebuilding the shell.",
   "remotes": {
     "jams": {
-      "stable": "1.5.0",
-      "previous": ["1.4.0"]
+      "stable": "1.6.0",
+      "previous": ["1.5.0"]
     },
     "teams": {
       "stable": "1.0.0"
