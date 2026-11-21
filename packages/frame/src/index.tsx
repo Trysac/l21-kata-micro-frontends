@@ -9,6 +9,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   Loading,
   PageTitle,
   SelectField,
@@ -188,8 +189,56 @@ export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   );
 }
 
+/** CS5 (I9): deleting your own account; ratings stay, under a pseudonym. */
+function DeleteAccount({ session, onDeleted }: { session: Session; onDeleted: () => void }) {
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function remove() {
+    setBusy(true);
+    setError(null);
+    const api = createApi({ apiBase: API_BASE, token: session.token });
+    const { error: err } = await api.DELETE('/api/v1/participants/{participantId}', {
+      params: { path: { participantId: session.user.id } },
+    });
+    setBusy(false);
+    if (err) {
+      setError(problemMessage(err));
+      return;
+    }
+    onDeleted();
+  }
+
+  return (
+    <Card title="Delete my account">
+      <p>
+        Your handle is freed and your profile shows a pseudonym. Ratings you cast keep counting;
+        this cannot be undone.
+      </p>
+      <Checkbox
+        label="I understand that this cannot be undone"
+        checked={sure}
+        onChange={(e) => setSure(e.target.checked)}
+      />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="kj-actions">
+        <Button busy={busy} disabled={!sure} onClick={() => void remove()}>
+          Delete my account
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 /** The signed-in profile (GET /participants/{id}). */
-export function Account({ session }: { session: Session | null }) {
+export function Account({
+  session,
+  onDeleted,
+}: {
+  session: Session | null;
+  onDeleted: () => void;
+}) {
   const profile = useAsync(async () => {
     if (!session) return null;
     const api = createApi({ apiBase: API_BASE, token: session.token });
@@ -230,6 +279,9 @@ export function Account({ session }: { session: Session | null }) {
             </dd>
           </dl>
         </Card>
+      ) : null}
+      {profile.data && session.user.role !== 'organizer' ? (
+        <DeleteAccount session={session} onDeleted={onDeleted} />
       ) : null}
     </div>
   );

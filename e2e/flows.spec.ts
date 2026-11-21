@@ -448,6 +448,41 @@ test.describe('common flows @flow', () => {
     await expect(page.getByText('+2 hours: Server outage')).toBeVisible();
   });
 
+  test('CS5 a participant deletes their account (I9)', async ({ page }) => {
+    await ready(page);
+    const me = handle('gone');
+    await signIn(page, 'participant', me);
+    const old = await page.evaluate(
+      () =>
+        JSON.parse(sessionStorage.getItem('katajam-session') ?? '{}') as {
+          token: string;
+          user: { id: string };
+        },
+    );
+    await page.goto('#/account');
+    const remove = page.getByRole('button', { name: 'Delete my account' });
+    await expect(remove).toBeDisabled();
+    await page.getByLabel('I understand that this cannot be undone').check();
+    await remove.click();
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+    // The old token is revoked; the profile now carries a pseudonym, not the handle.
+    const revoked = await api(page, 'DELETE', `/participants/${old.user.id}`, undefined, old.token);
+    expect(revoked.status).toBe(401);
+    const other = await token(page, 'participant', handle('reader'));
+    const profile = await api<{ handle: string }>(
+      page,
+      'GET',
+      `/participants/${old.user.id}`,
+      undefined,
+      other.token,
+    );
+    expect(profile.status).toBe(200);
+    expect(profile.data.handle).not.toBe(me);
+    // The handle is free again: signing in with it gives a new account.
+    const again = await token(page, 'participant', me);
+    expect(again.id).not.toBe(old.user.id);
+  });
+
   test('accessibility of the main views', async ({ page }) => {
     await ready(page);
     await checkA11y(page, 'jams');

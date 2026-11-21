@@ -110,7 +110,14 @@ export function Shell({
           }}
         />
       ) : route.name === 'account' ? (
-        <Account session={session} />
+        <Account
+          session={session}
+          onDeleted={() => {
+            saveSession(null);
+            setSession(null);
+            navigate(routePath('jams'));
+          }}
+        />
       ) : route.name === 'platform' ? (
         <Platform registry={registry} sessionId={sessionId} />
       ) : (
