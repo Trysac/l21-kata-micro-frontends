@@ -1,0 +1,4 @@
+# Python tools for scripts/validate-manifest.py (.tools/venv)
+PyYAML==6.0.4
+jsonschema==4.26.0
+referencing==0.37.0

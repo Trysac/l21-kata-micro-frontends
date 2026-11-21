@@ -57,7 +57,7 @@ const venv = existsSync('.tools/venv/Scripts/python.exe') || existsSync('.tools/
 report(
   venv,
   'python tools (.tools/venv)',
-  'usd-core, pyyaml, jsonschema',
+  'pyyaml, jsonschema',
   'run: python -m venv .tools/venv && .tools/venv/Scripts/python -m pip install -r requirements-tools.txt',
 );
 const pw = join(process.env.LOCALAPPDATA ?? join(homedir(), '.cache'), 'ms-playwright');
@@ -65,7 +65,7 @@ report(
   existsSync(pw),
   'playwright browsers',
   pw,
-  'run: corepack pnpm exec playwright install chromium firefox webkit',
+  'run: corepack pnpm exec playwright install chromium',
 );
 
 const env = existsSync('.env') ? readFileSync('.env', 'utf8') : '';

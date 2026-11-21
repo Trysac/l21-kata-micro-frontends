@@ -31,7 +31,10 @@
     "devlog:report": "node scripts/devlog-report.ts",
     "release": "node scripts/release.ts",
     "deploy": "node scripts/deploy.ts",
-    "setup:hooks": "git config core.hooksPath .githooks"
+    "setup:hooks": "git config core.hooksPath .githooks",
+    "serve": "node scripts/serve.ts dist 22102",
+    "metrics": "node scripts/measure-change.ts && node scripts/metrics.ts",
+    "screenshots": "node scripts/screenshots.ts"
   },
   "dependencies": {
     "@katajam/api-client": "workspace:*",

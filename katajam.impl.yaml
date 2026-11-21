@@ -1,0 +1,33 @@
+# Implementation manifest of the micro-frontends kata (schema r2-impl.v1, vendored at
+# vendor/katajam-spec/impl/r2-impl.v1.schema.json, checked by tests/unit/contracts.test.ts).
+schema: r2-impl.v1
+id: l21-kata-micro-frontends
+conformsTo: 1.x
+architecture: micro-frontends
+consistency: strong
+stack:
+  language: TypeScript 6
+  runtime: Browser; Node.js 24 for the build
+  packageManager: pnpm 10
+  ui: React 19 shell and remotes, Svelte 5 leaderboard, Module Federation 2.9 with Rsbuild 2.3
+  http: in-browser, the L13 core in a service worker (no server)
+  database: in-browser state of the L13 core, seeded from demo-seed.ndjson
+  testing: Vitest 5 with happy-dom, Playwright 1.65 with axe, web-vitals
+# 4173 is the contract port of web katas; locally the kata serves on 127.0.0.1:22102 (protocol
+# port block 22100-22199).
+port: 4173
+commands:
+  up: pnpm build && pnpm serve
+  seed: 'none: the core loads its demo seed on the first request'
+  test: pnpm run ci && pnpm e2e
+  conformance: pnpm e2e
+  bench: pnpm eval && pnpm metrics
+changeScenarios:
+  CS1: { status: done, mergeCommit: 274f091 }
+  CS2: { status: done, mergeCommit: 2541ce4 }
+  CS3: { status: pending }
+  CS4: { status: done, mergeCommit: 160756f }
+  CS5: { status: done, mergeCommit: 7c6afd1 }
+notes: >-
+  CS3 (signed webhooks) has no UI and belongs to the backend katas. The change branches were
+  merged with --no-ff and deleted; tags csN-before and csN-after keep their ends.

@@ -1,5 +1,5 @@
 """Validate portfolio.yaml against the pinned Hub schema copy in schemas/vendor/ (from
-00-portfolio-platform/schema). Run: python -I scripts/validate-manifest.py"""
+00-portfolio-platform/schema) and katajam.impl.yaml against the spec's r2-impl.v1. Run: python -I scripts/validate-manifest.py"""
 import json, pathlib, sys
 import yaml
 from jsonschema import Draft202012Validator
@@ -23,4 +23,12 @@ for e in errors:
     if e is not None:
         print(f"{'.'.join(map(str, e.path)) or '(root)'}: {e.message}")
 print("portfolio.yaml: ok" if not errors else f"portfolio.yaml: {len(errors)} problem(s)")
-sys.exit(1 if errors else 0)
+
+# katajam.impl.yaml against the spec's r2-impl.v1 (vendored)
+impl_schema = json.loads((root / "vendor/katajam-spec/impl/r2-impl.v1.schema.json").read_text(encoding="utf8"))
+impl = yaml.safe_load((root / "katajam.impl.yaml").read_text(encoding="utf8"))
+impl_errors = list(Draft202012Validator(impl_schema).iter_errors(impl))
+for e in impl_errors:
+    print(f"katajam.impl.yaml {'.'.join(map(str, e.path)) or '(root)'}: {e.message}")
+print("katajam.impl.yaml: ok" if not impl_errors else f"katajam.impl.yaml: {len(impl_errors)} problem(s)")
+sys.exit(1 if errors or impl_errors else 0)

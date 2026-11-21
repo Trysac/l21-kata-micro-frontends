@@ -230,10 +230,7 @@ interface Change {
 }
 const errors = jsonl<{ id: string }>('devlog/errors.jsonl');
 const sessions = jsonl<{
-  tokens_input?: number;
-  tokens_output?: number;
-  tokens_cache_read?: number;
-  tokens_cache_creation?: number;
+  tokens?: { input?: number; output?: number; cache_read?: number; cache_creation?: number };
   cost_usd?: number;
   minutes?: number;
   model?: string;
@@ -286,10 +283,10 @@ const factory = sessions.length
       schema: 'factory-run.v1',
       model: sessions.at(-1)?.model ?? 'claude-opus-5-5',
       tokenSource: 'ccusage',
-      tokensInput: sessions.reduce((n, s) => n + (s.tokens_input ?? 0), 0),
-      tokensOutput: sessions.reduce((n, s) => n + (s.tokens_output ?? 0), 0),
-      tokensCacheRead: sessions.reduce((n, s) => n + (s.tokens_cache_read ?? 0), 0),
-      tokensCacheCreation: sessions.reduce((n, s) => n + (s.tokens_cache_creation ?? 0), 0),
+      tokensInput: sessions.reduce((n, s) => n + (s.tokens?.input ?? 0), 0),
+      tokensOutput: sessions.reduce((n, s) => n + (s.tokens?.output ?? 0), 0),
+      tokensCacheRead: sessions.reduce((n, s) => n + (s.tokens?.cache_read ?? 0), 0),
+      tokensCacheCreation: sessions.reduce((n, s) => n + (s.tokens?.cache_creation ?? 0), 0),
       costUsd: Math.round(sessions.reduce((n, s) => n + (s.cost_usd ?? 0), 0) * 100) / 100,
       costBasis: 'api-equivalent',
       wallClockMinutes: sessions.reduce((n, s) => n + (s.minutes ?? 0), 0),
