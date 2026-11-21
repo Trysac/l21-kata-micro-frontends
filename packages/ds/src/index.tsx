@@ -49,11 +49,18 @@ interface FieldProps {
 /** Label, control, hint and error wired with ids (WCAG 1.3.1, 3.3.1). */
 function useFieldIds(hint?: string, error?: string | null) {
   const id = useId();
-  const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
+  const describedBy =
+    [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
   return { id, describedBy };
 }
 
-function FieldFrame({ id, label, hint, error, children }: FieldProps & { id: string; children: ReactNode }) {
+function FieldFrame({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className="kj-field">
       <label htmlFor={id}>{label}</label>
@@ -72,20 +79,40 @@ function FieldFrame({ id, label, hint, error, children }: FieldProps & { id: str
   );
 }
 
-export function TextField({ label, hint, error, ...rest }: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({
+  label,
+  hint,
+  error,
+  ...rest
+}: FieldProps & InputHTMLAttributes<HTMLInputElement>) {
   const { id, describedBy } = useFieldIds(hint, error);
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error}>
-      <input id={id} aria-describedby={describedBy} aria-invalid={error ? true : undefined} {...rest} />
+      <input
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        {...rest}
+      />
     </FieldFrame>
   );
 }
 
-export function TextArea({ label, hint, error, ...rest }: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function TextArea({
+  label,
+  hint,
+  error,
+  ...rest
+}: FieldProps & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   const { id, describedBy } = useFieldIds(hint, error);
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error}>
-      <textarea id={id} aria-describedby={describedBy} aria-invalid={error ? true : undefined} {...rest} />
+      <textarea
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        {...rest}
+      />
     </FieldFrame>
   );
 }
@@ -96,7 +123,8 @@ export function SelectField({
   error,
   options,
   ...rest
-}: FieldProps & SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {
+}: FieldProps &
+  SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {
   const { id, describedBy } = useFieldIds(hint, error);
   return (
     <FieldFrame id={id} label={label} hint={hint} error={error}>
@@ -111,7 +139,10 @@ export function SelectField({
   );
 }
 
-export function Checkbox({ label, ...rest }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
+export function Checkbox({
+  label,
+  ...rest
+}: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
   return (
     <div className="kj-check">
@@ -121,7 +152,15 @@ export function Checkbox({ label, ...rest }: { label: string } & InputHTMLAttrib
   );
 }
 
-export function Card({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
+export function Card({
+  title,
+  children,
+  actions,
+}: {
+  title?: string;
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
     <section className="kj-card">
       {title ? <h2 className="kj-card__title">{title}</h2> : null}
@@ -132,7 +171,13 @@ export function Card({ title, children, actions }: { title?: string; children: R
 }
 
 /** Status messages: `info`/`success` are polite live regions, `error` is an alert. */
-export function Alert({ tone = 'info', children }: { tone?: 'info' | 'success' | 'error'; children: ReactNode }) {
+export function Alert({
+  tone = 'info',
+  children,
+}: {
+  tone?: 'info' | 'success' | 'error';
+  children: ReactNode;
+}) {
   return (
     <div className={`kj-alert kj-alert--${tone}`} role={tone === 'error' ? 'alert' : 'status'}>
       {children}
@@ -140,7 +185,13 @@ export function Alert({ tone = 'info', children }: { tone?: 'info' | 'success' |
   );
 }
 
-export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'accent' | 'warning' }) {
+export function Badge({
+  children,
+  tone = 'neutral',
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'accent' | 'warning';
+}) {
   return <span className={`kj-badge kj-badge--${tone}`}>{children}</span>;
 }
 
@@ -188,6 +239,8 @@ export function useAsync<T>(load: () => Promise<T>, deps: readonly unknown[]): A
   }, []);
   useEffect(() => {
     let alive = true;
+    // Going back to "loading" when the inputs change is the point of this hook.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setState((s) => ({ ...s, loading: true, error: null }));
     load().then(
       (data) => {

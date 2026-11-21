@@ -10,7 +10,12 @@ import App from './App';
 export const mount: Mount = (el, ctx) => {
   const root = createRoot(el, {
     onUncaughtError: (error) => {
-      el.dispatchEvent(new CustomEvent('katajam:remote-crashed', { bubbles: true, detail: { remote: 'submissions', message: String(error) } }));
+      el.dispatchEvent(
+        new CustomEvent('katajam:remote-crashed', {
+          bubbles: true,
+          detail: { remote: 'submissions', message: String(error) },
+        }),
+      );
     },
   });
   root.render(<App ctx={ctx} />);
@@ -18,5 +23,3 @@ export const mount: Mount = (el, ctx) => {
     root.unmount();
   };
 };
-
-export default mount;

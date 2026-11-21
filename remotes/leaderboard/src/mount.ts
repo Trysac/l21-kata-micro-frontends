@@ -27,5 +27,3 @@ export const mount: Mount = (el, ctx) => {
     board.remove();
   };
 };
-
-export default mount;

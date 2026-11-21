@@ -1,0 +1,61 @@
+# Manifest for the Portfolio Hub (doc 06). Figures from evidence/kata-metrics.json and
+# evidence/web-vitals.json.
+schemaVersion: 1
+id: l21-kata-micro-frontends
+title: KataJam micro-frontends — Module Federation 2 measured against a SPA
+tagline: Five remotes composed at run time, priced in kilobytes
+type: experiment # a kata: the same product built two ways and measured
+domains: [frontend, architecture, performance, accessibility]
+status: beta # production-ready after deploy (docs/handoff/miguel-checklist.md)
+featured: false
+period: { start: '2026-11', end: '2026-11' }
+role: Architect and sole engineer
+stack: [react, svelte, module-federation, rsbuild, typescript, playwright, service-worker]
+links:
+  demo: null # set after the first deploy
+  video: null
+  caseStudy: hub
+problem: >-
+  Teams pick micro-frontends for independent deploys without knowing the price. Assumption:
+  the same app built both ways, with the same tests, shows what the composition costs.
+outcomes:
+  - A shell and five remotes (one in Svelte) compose at run time from a versioned registry.
+  - A broken or tampered remote shows an accessible fallback while the rest keeps working.
+  - Canary by session bucket, N-1 compatibility and SHA-384 integrity are tested on every push.
+  - The same 19 user flows pass on the micro-frontends and on a modular SPA built from the same code.
+evidence:
+  - { kind: eval, source: evidence/web-vitals.json, date: '2026-11-21' }
+  - { kind: other, source: evidence/kata-metrics.json, date: '2026-11-21' }
+highlights: [module-federation, runtime-composition, canary-release, fault-isolation]
+visibility: private
+draft: true
+commercial:
+  name: KataJam micro-frontends
+  nameValidated: false
+  elevatorPitch: >-
+    Tech leads weighing micro-frontends can see a full product built both ways, with the bytes,
+    build minutes and change cost measured instead of argued.
+  proofs:
+    - The same Playwright flows pass on both apps (e2e/flows.spec.ts)
+    - Isolation, integrity, N-1 and canary run on every push (e2e/platform.spec.ts)
+  audience: Senior frontend and platform recruiters; tech leads evaluating micro-frontends
+  differentiator: A complete product and its modular-SPA twin under the same tests, with figures
+  hook: What do independent frontend deploys cost in kilobytes and minutes?
+  keywords: [micro-frontends, module-federation, react, svelte, web-performance]
+mesh:
+  provides:
+    - { kind: file, name: remotes.v1, schema: packages/platform/src/index.ts }
+    - { kind: file, name: bus-events.v1, schema: packages/bus/bus-events.schema.json }
+  consumes:
+    - { kind: api, name: katajam-api.v1, from: r2-katajam-spec }
+    - { kind: file, name: l13-browser-core, from: l13-kata-hexagonal-ddd }
+  keys: [jam_slug, submission_id]
+  resources: []
+  tech: auto
+  related:
+    - {
+        project: l13-kata-hexagonal-ddd,
+        type: complements,
+        note: Its core runs in the service worker as the demo backend,
+      }
+    - { project: l22-kata-render-ssr-ssg, type: complements, note: Twin kata on the same contract }

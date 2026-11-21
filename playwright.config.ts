@@ -24,9 +24,29 @@ export default defineConfig({
   },
   projects: [
     { name: 'mfe', use: { ...devices['Desktop Chrome'], baseURL: `${BASE}/` } },
-    { name: 'control', use: { ...devices['Desktop Chrome'], baseURL: `${BASE}/control/` }, grep: /@flow|@control/ },
+    {
+      name: 'control',
+      use: { ...devices['Desktop Chrome'], baseURL: `${BASE}/control/` },
+      grep: /@flow|@control/,
+    },
     { name: 'mfe-mobile', use: { ...devices['Pixel 7'], baseURL: `${BASE}/` }, grep: /@mobile/ },
-    ...(on('webkit') ? [{ name: 'mfe-webkit', use: { ...devices['Desktop Safari'], baseURL: `${BASE}/` }, grep: /@flow/ }] : []),
-    ...(on('firefox') ? [{ name: 'mfe-firefox', use: { ...devices['Desktop Firefox'], baseURL: `${BASE}/` }, grep: /@flow/ }] : []),
+    ...(on('webkit')
+      ? [
+          {
+            name: 'mfe-webkit',
+            use: { ...devices['Desktop Safari'], baseURL: `${BASE}/` },
+            grep: /@flow/,
+          },
+        ]
+      : []),
+    ...(on('firefox')
+      ? [
+          {
+            name: 'mfe-firefox',
+            use: { ...devices['Desktop Firefox'], baseURL: `${BASE}/` },
+            grep: /@flow/,
+          },
+        ]
+      : []),
   ],
 });

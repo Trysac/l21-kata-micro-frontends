@@ -13,8 +13,18 @@ export default defineConfig({
   source: { entry: { index: './src/main.tsx' } },
   html: {
     title: 'KataJam · control SPA',
-    meta: { description: 'KataJam participant and judge app built as one modular React SPA (control of the micro-frontends kata).' },
-    tags: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, head: true, append: false }],
+    meta: {
+      description:
+        'KataJam participant and judge app built as one modular React SPA (control of the micro-frontends kata).',
+    },
+    tags: [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP },
+        head: true,
+        append: false,
+      },
+    ],
     template: join(import.meta.dirname, '..', 'shell', 'index.html'),
   },
   output: {

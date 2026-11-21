@@ -71,7 +71,13 @@ test.describe('common flows @flow', () => {
     const slug = handle('join');
     await jamIn(page, org, slug, 'registration');
     const cap = await token(page, 'participant', handle('cap'));
-    const team = await api<{ id: string }>(page, 'POST', `/jams/${slug}/teams`, { name: 'Moths' }, cap.token);
+    const team = await api<{ id: string }>(
+      page,
+      'POST',
+      `/jams/${slug}/teams`,
+      { name: 'Moths' },
+      cap.token,
+    );
     const h = handle('bea');
     await signIn(page, 'participant', h);
     await page.goto(`#/jams/${slug}/team`);
@@ -86,9 +92,21 @@ test.describe('common flows @flow', () => {
     const slug = handle('full');
     await jamIn(page, org, slug, 'registration');
     const cap = await token(page, 'participant', handle('cap'));
-    const team = await api<{ id: string }>(page, 'POST', `/jams/${slug}/teams`, { name: 'Pair' }, cap.token);
+    const team = await api<{ id: string }>(
+      page,
+      'POST',
+      `/jams/${slug}/teams`,
+      { name: 'Pair' },
+      cap.token,
+    );
     const second = await token(page, 'participant', handle('two'));
-    await api(page, 'POST', `/teams/${team.data.id}/members`, { participantId: second.id }, second.token);
+    await api(
+      page,
+      'POST',
+      `/teams/${team.data.id}/members`,
+      { participantId: second.id },
+      second.token,
+    );
     await signIn(page, 'participant', handle('three'));
     await page.goto(`#/jams/${slug}/team`);
     await page.getByLabel('Invite code').fill(team.data.id);
@@ -187,9 +205,26 @@ test.describe('common flows @flow', () => {
     const slug = handle('self');
     await jamIn(page, org, slug, 'registration');
     const cap = await token(page, 'participant', handle('cap'));
-    const team = await api<{ id: string }>(page, 'POST', `/jams/${slug}/teams`, { name: 'Selfies' }, cap.token);
+    const team = await api<{ id: string }>(
+      page,
+      'POST',
+      `/jams/${slug}/teams`,
+      { name: 'Selfies' },
+      cap.token,
+    );
     await advance(page, org, slug, 'running');
-    await api(page, 'PUT', `/jams/${slug}/teams/${team.data.id}/submission`, { title: 'Mirror', buildUrl: 'https://example.test/b', sourceUrl: 'https://example.test/s', aiDeclaration: { used: false, tools: [] } }, cap.token);
+    await api(
+      page,
+      'PUT',
+      `/jams/${slug}/teams/${team.data.id}/submission`,
+      {
+        title: 'Mirror',
+        buildUrl: 'https://example.test/b',
+        sourceUrl: 'https://example.test/s',
+        aiDeclaration: { used: false, tools: [] },
+      },
+      cap.token,
+    );
     await advance(page, org, slug, 'submissions_closed');
     await advance(page, org, slug, 'judging');
     await signIn(page, 'participant', cap.handle);
@@ -231,13 +266,36 @@ test.describe('common flows @flow', () => {
     const slug = handle('results');
     await jamIn(page, org, slug, 'registration');
     const cap = await token(page, 'participant', handle('cap'));
-    const team = await api<{ id: string }>(page, 'POST', `/jams/${slug}/teams`, { name: 'Winners' }, cap.token);
+    const team = await api<{ id: string }>(
+      page,
+      'POST',
+      `/jams/${slug}/teams`,
+      { name: 'Winners' },
+      cap.token,
+    );
     await advance(page, org, slug, 'running');
-    const sub = await api<{ id: string }>(page, 'PUT', `/jams/${slug}/teams/${team.data.id}/submission`, { title: 'Gold', buildUrl: 'https://example.test/b', sourceUrl: 'https://example.test/s', aiDeclaration: { used: false, tools: [] } }, cap.token);
+    const sub = await api<{ id: string }>(
+      page,
+      'PUT',
+      `/jams/${slug}/teams/${team.data.id}/submission`,
+      {
+        title: 'Gold',
+        buildUrl: 'https://example.test/b',
+        sourceUrl: 'https://example.test/s',
+        aiDeclaration: { used: false, tools: [] },
+      },
+      cap.token,
+    );
     await advance(page, org, slug, 'submissions_closed');
     await advance(page, org, slug, 'judging');
     const judge = await token(page, 'judge', handle('judge'));
-    const rated = await api(page, 'PUT', `/submissions/${sub.data.id}/ratings/me`, { scores: { fun: 5, theme: 4 } }, judge.token);
+    const rated = await api(
+      page,
+      'PUT',
+      `/submissions/${sub.data.id}/ratings/me`,
+      { scores: { fun: 5, theme: 4 } },
+      judge.token,
+    );
     expect([200, 201]).toContain(rated.status);
     await advance(page, org, slug, 'results');
     await page.goto(`#/jams/${slug}/leaderboard`);

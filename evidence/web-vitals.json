@@ -1,0 +1,194 @@
+{
+  "schema": "l21-web-vitals.v1",
+  "profile": {
+    "device": "Pixel 7",
+    "cpuSlowdown": 4,
+    "network": {
+      "name": "DevTools Fast 3G",
+      "latency": 562.5,
+      "downloadThroughput": 188743.68,
+      "uploadThroughput": 86400
+    },
+    "runs": 5
+  },
+  "budget": {
+    "lcp": 2000,
+    "inp": 200
+  },
+  "results": [
+    {
+      "app": "mfe",
+      "journey": "home",
+      "lcp": 2396,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 2404,
+          "inp": 64
+        },
+        {
+          "lcp": 2396,
+          "inp": 64
+        },
+        {
+          "lcp": 2396,
+          "inp": 64
+        },
+        {
+          "lcp": 2392,
+          "inp": 64
+        },
+        {
+          "lcp": 2404,
+          "inp": 64
+        }
+      ],
+      "pass": false
+    },
+    {
+      "app": "mfe",
+      "journey": "home-repeat",
+      "lcp": 1352,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 1352,
+          "inp": 64
+        },
+        {
+          "lcp": 1372,
+          "inp": 64
+        },
+        {
+          "lcp": 1344,
+          "inp": 64
+        },
+        {
+          "lcp": 1356,
+          "inp": 64
+        },
+        {
+          "lcp": 1352,
+          "inp": 56
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "mfe",
+      "journey": "voting",
+      "lcp": 2248,
+      "inp": 64,
+      "samples": [
+        {
+          "lcp": 2248,
+          "inp": 88
+        },
+        {
+          "lcp": 2236,
+          "inp": 56
+        },
+        {
+          "lcp": 2240,
+          "inp": 88
+        },
+        {
+          "lcp": 2252,
+          "inp": 56
+        },
+        {
+          "lcp": 2260,
+          "inp": 64
+        }
+      ],
+      "pass": false
+    },
+    {
+      "app": "control",
+      "journey": "home",
+      "lcp": 1960,
+      "inp": 40,
+      "samples": [
+        {
+          "lcp": 1956,
+          "inp": 40
+        },
+        {
+          "lcp": 1964,
+          "inp": 40
+        },
+        {
+          "lcp": 1960,
+          "inp": 40
+        },
+        {
+          "lcp": 1940,
+          "inp": 40
+        },
+        {
+          "lcp": 2008,
+          "inp": 40
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "control",
+      "journey": "home-repeat",
+      "lcp": 916,
+      "inp": 40,
+      "samples": [
+        {
+          "lcp": 900,
+          "inp": 40
+        },
+        {
+          "lcp": 920,
+          "inp": 40
+        },
+        {
+          "lcp": 916,
+          "inp": 40
+        },
+        {
+          "lcp": 988,
+          "inp": 40
+        },
+        {
+          "lcp": 908,
+          "inp": 40
+        }
+      ],
+      "pass": true
+    },
+    {
+      "app": "control",
+      "journey": "voting",
+      "lcp": 1736,
+      "inp": 96,
+      "samples": [
+        {
+          "lcp": 1708,
+          "inp": 88
+        },
+        {
+          "lcp": 1744,
+          "inp": 96
+        },
+        {
+          "lcp": 1736,
+          "inp": 96
+        },
+        {
+          "lcp": 1748,
+          "inp": 96
+        },
+        {
+          "lcp": 1732,
+          "inp": 96
+        }
+      ],
+      "pass": true
+    }
+  ]
+}

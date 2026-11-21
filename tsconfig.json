@@ -18,6 +18,16 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["apps", "remotes", "packages", "scripts", "tools", "tests", "e2e", "*.config.ts"],
+  "include": [
+    "apps",
+    "remotes",
+    "packages",
+    "scripts",
+    "tools",
+    "tests",
+    "e2e",
+    "types",
+    "*.config.ts"
+  ],
   "exclude": ["dist", "node_modules", "**/dist"]
 }

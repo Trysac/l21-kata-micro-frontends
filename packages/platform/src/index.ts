@@ -66,7 +66,8 @@ export function parseRoute(hash: string): Route {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent);
   if (parts.length === 0) return { name: 'jams', params: {} };
   const [head, slug, page, ...rest] = parts;
-  if (head === 'jams' && slug && !page && rest.length === 0) return { name: 'jam', params: { slug } };
+  if (head === 'jams' && slug && !page && rest.length === 0)
+    return { name: 'jam', params: { slug } };
   if (head === 'jams' && slug && page && rest.length === 0) {
     const name = JAM_PAGES[page];
     return name ? { name, params: { slug } } : { name: 'not-found', params: {} };
@@ -148,18 +149,27 @@ function isVersion(v: unknown): v is RemoteVersion {
 /** Validates remotes.json (shape, known names, same-origin relative entries, percent 0–100). */
 export function parseRegistry(raw: unknown): Registry {
   const r = raw as Partial<Registry> | null;
-  if (r?.schema !== 'remotes.v1' || !Array.isArray(r.remotes)) throw new Error('remotes.json: bad schema');
+  if (r?.schema !== 'remotes.v1' || !Array.isArray(r.remotes))
+    throw new Error('remotes.json: bad schema');
   const seen = new Set<string>();
   for (const e of r.remotes) {
-    if (!(REMOTE_NAMES as readonly string[]).includes(e.name)) throw new Error(`remotes.json: unknown remote ${String(e.name)}`);
-    if (seen.has(e.name)) throw new Error(`remotes.json: duplicate remote ${e.name}`);
-    seen.add(e.name);
-    if (!isVersion(e)) throw new Error(`remotes.json: bad entry for ${e.name}`);
+    const name = String((e as { name?: unknown }).name);
+    if (!(REMOTE_NAMES as readonly string[]).includes(name))
+      throw new Error(`remotes.json: unknown remote ${name}`);
+    if (seen.has(name)) throw new Error(`remotes.json: duplicate remote ${name}`);
+    seen.add(name);
+    if (!isVersion(e)) throw new Error(`remotes.json: bad entry for ${name}`);
     if (e.canary !== undefined) {
-      if (!isVersion(e.canary) || typeof e.canary.percent !== 'number' || e.canary.percent < 0 || e.canary.percent > 100)
+      if (
+        !isVersion(e.canary) ||
+        typeof e.canary.percent !== 'number' ||
+        e.canary.percent < 0 ||
+        e.canary.percent > 100
+      )
         throw new Error(`remotes.json: bad canary for ${e.name}`);
     }
-    for (const p of e.previous ?? []) if (!isVersion(p)) throw new Error(`remotes.json: bad previous version for ${e.name}`);
+    for (const p of e.previous ?? [])
+      if (!isVersion(p)) throw new Error(`remotes.json: bad previous version for ${e.name}`);
   }
   return { schema: 'remotes.v1', remotes: r.remotes };
 }
@@ -183,13 +193,18 @@ export function canaryBucket(sessionId: string, remote: string): number {
  * The version a session gets (role of u048-feature-flags-files): an explicit override first (the
  * platform panel or `?mfe=name@version`), then the canary when the bucket falls under its percent.
  */
-export function pickVersion(entry: RegistryEntry, sessionId: string, override?: string): RemoteVersion {
+export function pickVersion(
+  entry: RegistryEntry,
+  sessionId: string,
+  override?: string,
+): RemoteVersion {
   const all = [entry, ...(entry.canary ? [entry.canary] : []), ...(entry.previous ?? [])];
   if (override) {
     const hit = all.find((v) => v.version === override);
     if (hit) return hit;
   }
-  if (entry.canary && canaryBucket(sessionId, entry.name) < entry.canary.percent) return entry.canary;
+  if (entry.canary && canaryBucket(sessionId, entry.name) < entry.canary.percent)
+    return entry.canary;
   return entry;
 }
 
@@ -200,7 +215,12 @@ export function parseOverrides(search: string): Partial<Record<RemoteName, strin
   if (!value) return out;
   for (const part of value.split(',')) {
     const [name, version] = part.split('@');
-    if (name && version && (REMOTE_NAMES as readonly string[]).includes(name) && SEMVER.test(version))
+    if (
+      name &&
+      version &&
+      (REMOTE_NAMES as readonly string[]).includes(name) &&
+      SEMVER.test(version)
+    )
       out[name as RemoteName] = version;
   }
   return out;
@@ -232,14 +252,22 @@ export function loadSession(storage: Pick<Storage, 'getItem'> = sessionStorage):
     const raw = storage.getItem(SESSION_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw) as Partial<Session> | null;
-    if (typeof s?.token !== 'string' || typeof s.user?.id !== 'string' || typeof s.user.handle !== 'string') return null;
+    if (
+      typeof s?.token !== 'string' ||
+      typeof s.user?.id !== 'string' ||
+      typeof s.user.handle !== 'string'
+    )
+      return null;
     return s as Session;
   } catch {
     return null;
   }
 }
 
-export function saveSession(s: Session | null, storage: Pick<Storage, 'setItem' | 'removeItem'> = sessionStorage): void {
+export function saveSession(
+  s: Session | null,
+  storage: Pick<Storage, 'setItem' | 'removeItem'> = sessionStorage,
+): void {
   try {
     if (s) storage.setItem(SESSION_KEY, JSON.stringify(s));
     else storage.removeItem(SESSION_KEY);
@@ -262,7 +290,10 @@ export function sessionId(storage: Pick<Storage, 'getItem' | 'setItem'> = sessio
 }
 
 /** Teams this browser created or joined, per jam (the API has no "my teams" read). */
-export function myTeam(slug: string, storage: Pick<Storage, 'getItem'> = sessionStorage): string | null {
+export function myTeam(
+  slug: string,
+  storage: Pick<Storage, 'getItem'> = sessionStorage,
+): string | null {
   try {
     return storage.getItem(`katajam-team:${slug}`);
   } catch {
@@ -270,7 +301,11 @@ export function myTeam(slug: string, storage: Pick<Storage, 'getItem'> = session
   }
 }
 
-export function setMyTeam(slug: string, teamId: string | null, storage: Pick<Storage, 'setItem' | 'removeItem'> = sessionStorage): void {
+export function setMyTeam(
+  slug: string,
+  teamId: string | null,
+  storage: Pick<Storage, 'setItem' | 'removeItem'> = sessionStorage,
+): void {
   try {
     if (teamId) storage.setItem(`katajam-team:${slug}`, teamId);
     else storage.removeItem(`katajam-team:${slug}`);

@@ -32,7 +32,11 @@ const JAM = {
     { key: 'fun', name: 'Fun', weight: 3 },
     { key: 'theme', name: 'Theme fit', weight: 2 },
   ],
-  schedule: { startsAt: '2027-03-09T00:00:00Z', submissionDeadline: '2027-03-12T00:00:00Z', judgingEndsAt: '2027-03-25T00:00:00Z' },
+  schedule: {
+    startsAt: '2027-03-09T00:00:00Z',
+    submissionDeadline: '2027-03-12T00:00:00Z',
+    judgingEndsAt: '2027-03-25T00:00:00Z',
+  },
   createdAt: '2027-03-01T12:00:00Z',
 };
 const SUB = {
@@ -69,7 +73,9 @@ beforeEach(() => {
     const r = route(req.method, path, body);
     return new Response(r.body === undefined ? null : JSON.stringify(r.body), {
       status: r.status,
-      headers: { 'content-type': r.status >= 400 ? 'application/problem+json' : 'application/json' },
+      headers: {
+        'content-type': r.status >= 400 ? 'application/problem+json' : 'application/json',
+      },
     });
   });
 });
@@ -78,11 +84,19 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function ctx(over: Partial<MountContext> = {}): MountContext & { events: { type: string; detail: unknown }[] } {
+function ctx(
+  over: Partial<MountContext> = {},
+): MountContext & { events: { type: string; detail: unknown }[] } {
   const target = new EventTarget();
   const events: { type: string; detail: unknown }[] = [];
-  for (const t of ['katajam:rating-cast', 'katajam:submission-saved', 'katajam:team-changed'] as const)
-    target.addEventListener(t, (e) => events.push({ type: t, detail: (e as CustomEvent<BusEvents[typeof t]>).detail }));
+  for (const t of [
+    'katajam:rating-cast',
+    'katajam:submission-saved',
+    'katajam:team-changed',
+  ] as const)
+    target.addEventListener(t, (e) =>
+      events.push({ type: t, detail: (e as CustomEvent<BusEvents[typeof t]>).detail }),
+    );
   return {
     apiBase: '/api/v1',
     session: { token: 'tok', user: { id: 'u1', handle: 'ana', role: 'judge' } },
@@ -95,7 +109,10 @@ function ctx(over: Partial<MountContext> = {}): MountContext & { events: { type:
   };
 }
 
-async function render(mount: Mount, c: MountContext): Promise<{ el: HTMLElement; unmount: () => void }> {
+async function render(
+  mount: Mount,
+  c: MountContext,
+): Promise<{ el: HTMLElement; unmount: () => void }> {
   const el = document.createElement('div');
   document.body.append(el);
   let unmount: () => void = () => undefined;
@@ -125,7 +142,10 @@ describe('mfe-jams', () => {
     expect(el.childElementCount).toBe(0);
   });
   it('shows a jam with its criteria and an error for an unknown jam', async () => {
-    route = (_m, path) => (path.includes('nope') ? { status: 404, body: { title: 'Not found', status: 404, code: 'not-found' } } : { status: 200, body: JAM });
+    route = (_m, path) =>
+      path.includes('nope')
+        ? { status: 404, body: { title: 'Not found', status: 404, code: 'not-found' } }
+        : { status: 200, body: JAM };
     const ok = await render(jamsMount, ctx());
     await settle();
     expect(ok.el.textContent).toContain('Fun ×3, Theme fit ×2');
@@ -144,9 +164,31 @@ describe('mfe-teams', () => {
   it('creates a team, remembers it and emits katajam:team-changed', async () => {
     route = (m) =>
       m === 'POST'
-        ? { status: 201, body: { id: 'team_9', jamSlug: JAM.slug, name: 'Moths', captainId: 'u1', members: [], createdAt: JAM.createdAt } }
-        : { status: 200, body: { id: 'team_9', jamSlug: JAM.slug, name: 'Moths', captainId: 'u1', members: [{ participantId: 'u1', handle: 'ana', joinedAt: JAM.createdAt }], createdAt: JAM.createdAt } };
-    const c = ctx({ session: { token: 'tok', user: { id: 'u1', handle: 'ana', role: 'participant' } } });
+        ? {
+            status: 201,
+            body: {
+              id: 'team_9',
+              jamSlug: JAM.slug,
+              name: 'Moths',
+              captainId: 'u1',
+              members: [],
+              createdAt: JAM.createdAt,
+            },
+          }
+        : {
+            status: 200,
+            body: {
+              id: 'team_9',
+              jamSlug: JAM.slug,
+              name: 'Moths',
+              captainId: 'u1',
+              members: [{ participantId: 'u1', handle: 'ana', joinedAt: JAM.createdAt }],
+              createdAt: JAM.createdAt,
+            },
+          };
+    const c = ctx({
+      session: { token: 'tok', user: { id: 'u1', handle: 'ana', role: 'participant' } },
+    });
     const { el } = await render(teamsMount, c);
     const input = el.querySelector('input') as HTMLInputElement;
     await act(async () => {
@@ -160,7 +202,9 @@ describe('mfe-teams', () => {
     });
     await settle();
     expect(sessionStorage.getItem(`katajam-team:${JAM.slug}`)).toBe('team_9');
-    expect(c.events).toEqual([{ type: 'katajam:team-changed', detail: { jamSlug: JAM.slug, teamId: 'team_9' } }]);
+    expect(c.events).toEqual([
+      { type: 'katajam:team-changed', detail: { jamSlug: JAM.slug, teamId: 'team_9' } },
+    ]);
     expect(el.textContent).toContain('(captain)');
   });
 });
@@ -168,17 +212,25 @@ describe('mfe-teams', () => {
 describe('mfe-submissions', () => {
   it('asks for a team first', async () => {
     route = () => ({ status: 200, body: {} });
-    const { el } = await render(submissionsMount, ctx({ session: { token: 't', user: { id: 'u1', handle: 'a', role: 'participant' } } }));
+    const { el } = await render(
+      submissionsMount,
+      ctx({ session: { token: 't', user: { id: 'u1', handle: 'a', role: 'participant' } } }),
+    );
     expect(el.textContent).toContain('Join a team first');
   });
   it('loads the team submission across pages', async () => {
     sessionStorage.setItem(`katajam-team:${JAM.slug}`, 'team_1');
     route = (_m, path) => {
       if (path.includes('/submissions'))
-        return path.includes('cursor=p2') ? { status: 200, body: { data: [SUB], nextCursor: null } } : { status: 200, body: { data: [], nextCursor: 'p2' } };
+        return path.includes('cursor=p2')
+          ? { status: 200, body: { data: [SUB], nextCursor: null } }
+          : { status: 200, body: { data: [], nextCursor: 'p2' } };
       return { status: 200, body: JAM };
     };
-    const { el } = await render(submissionsMount, ctx({ session: { token: 't', user: { id: 'u1', handle: 'a', role: 'participant' } } }));
+    const { el } = await render(
+      submissionsMount,
+      ctx({ session: { token: 't', user: { id: 'u1', handle: 'a', role: 'participant' } } }),
+    );
     await settle();
     await settle();
     expect(el.textContent).toContain('Version 1');
@@ -189,21 +241,27 @@ describe('mfe-submissions', () => {
 describe('mfe-judging', () => {
   it('lists submissions, rates one and emits katajam:rating-cast', async () => {
     route = (m, path) => {
-      if (path.endsWith('/ratings/me') && m === 'GET') return { status: 404, body: { title: 'Not found', status: 404 } };
+      if (path.endsWith('/ratings/me') && m === 'GET')
+        return { status: 404, body: { title: 'Not found', status: 404 } };
       if (path.endsWith('/ratings/me') && m === 'PUT') return { status: 201, body: {} };
-      if (path.includes('/submissions')) return { status: 200, body: { data: [SUB], nextCursor: null } };
+      if (path.includes('/submissions'))
+        return { status: 200, body: { data: [SUB], nextCursor: null } };
       return { status: 200, body: JAM };
     };
     const c = ctx();
     const { el } = await render(judgingMount, c);
     await settle();
     expect(el.querySelector('[data-judging-ui]')).not.toBeNull();
-    const rate = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Rate Heron Run')) as HTMLButtonElement;
+    const rate = [...el.querySelectorAll('button')].find((b) =>
+      b.textContent.includes('Rate Heron Run'),
+    ) as HTMLButtonElement;
     await act(async () => {
       rate.click();
       await new Promise((r) => setTimeout(r, 30));
     });
-    const save = [...el.querySelectorAll('button')].find((b) => b.textContent === 'Save rating') as HTMLButtonElement;
+    const save = [...el.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Save rating',
+    ) as HTMLButtonElement;
     await act(async () => {
       save.click();
       await new Promise((r) => setTimeout(r, 30));
@@ -211,7 +269,9 @@ describe('mfe-judging', () => {
     await settle();
     const put = calls.find((x) => x.method === 'PUT');
     expect(put?.body).toEqual({ scores: { fun: 3, theme: 3 } });
-    expect(c.events).toEqual([{ type: 'katajam:rating-cast', detail: { jamSlug: JAM.slug, submissionId: 'sub_1' } }]);
+    expect(c.events).toEqual([
+      { type: 'katajam:rating-cast', detail: { jamSlug: JAM.slug, submissionId: 'sub_1' } },
+    ]);
     expect(el.textContent).toContain('Rating saved for Heron Run.');
   });
 });

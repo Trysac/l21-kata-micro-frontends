@@ -24,7 +24,13 @@ export function rows(board: Leaderboard): Row[] {
   }
   return [...board.entries]
     .sort((a, b) => b.ratingsCount - a.ratingsCount || a.teamName.localeCompare(b.teamName))
-    .map((e) => ({ key: e.submissionId, rank: '—', team: e.teamName, score: 'Hidden until results', ratings: e.ratingsCount }));
+    .map((e) => ({
+      key: e.submissionId,
+      rank: '—',
+      team: e.teamName,
+      score: 'Hidden until results',
+      ratings: e.ratingsCount,
+    }));
 }
 
 export function caption(board: Leaderboard): string {

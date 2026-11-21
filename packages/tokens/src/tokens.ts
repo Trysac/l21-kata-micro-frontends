@@ -37,7 +37,7 @@ export const dark = {
   "band-bg": "#e8e7fb",
   "band-text": "#1c1b29"
 } as const;
-export const scale = {
+const scale = {
   "font-body": "system-ui, 'Segoe UI', Roboto, sans-serif",
   "font-display": "system-ui, 'Segoe UI', Roboto, sans-serif",
   "size-text-sm": "0.875rem",
@@ -61,4 +61,4 @@ export const scale = {
   "motion-fast": "120ms",
   "motion-base": "200ms"
 } as const;
-export type ColorToken = keyof typeof light;
+type ColorToken = keyof typeof light;

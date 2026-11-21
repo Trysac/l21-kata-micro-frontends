@@ -4,11 +4,21 @@ import { describe, expect, it } from 'vitest';
 import Ajv2020 from 'ajv/dist/2020.js';
 import fc from 'fast-check';
 import { createBus, VALIDATORS, type BusEventName } from '../../packages/bus/src/index.ts';
-import { allPages, createApi, isFinal, nextPhase, PHASES, problemCode, problemMessage } from '../../packages/api-client/src/index.ts';
+import {
+  allPages,
+  createApi,
+  isFinal,
+  nextPhase,
+  PHASES,
+  problemCode,
+  problemMessage,
+} from '../../packages/api-client/src/index.ts';
 import { caption, rows } from '../../remotes/leaderboard/src/model.ts';
 
 const root = join(import.meta.dirname, '..', '..');
-const schema = JSON.parse(readFileSync(join(root, 'packages', 'bus', 'bus-events.schema.json'), 'utf8')) as Record<string, unknown>;
+const schema = JSON.parse(
+  readFileSync(join(root, 'packages', 'bus', 'bus-events.schema.json'), 'utf8'),
+) as Record<string, unknown>;
 const ajv = new Ajv2020({ strict: false });
 ajv.addSchema(schema);
 const names = Object.keys(VALIDATORS) as BusEventName[];
@@ -37,15 +47,26 @@ describe('bus events: hand validators agree with the JSON Schema', () => {
   };
   for (const name of names) {
     it(name, () => {
-      const check = ajv.getSchema(`https://katajam.example/schemas/bus-events.schema.json#/$defs/${name}`);
+      const check = ajv.getSchema(
+        `https://katajam.example/schemas/bus-events.schema.json#/$defs/${name}`,
+      );
       expect(check).toBeDefined();
-      for (const s of samples[name]) expect(VALIDATORS[name](s), JSON.stringify(s)).toBe(check?.(s) === true);
+      for (const s of samples[name])
+        expect(VALIDATORS[name](s), JSON.stringify(s)).toBe(check?.(s) === true);
     });
   }
   it('agrees on random objects too (property)', () => {
-    const check = ajv.getSchema('https://katajam.example/schemas/bus-events.schema.json#/$defs/katajam:rating-cast');
+    const check = ajv.getSchema(
+      'https://katajam.example/schemas/bus-events.schema.json#/$defs/katajam:rating-cast',
+    );
     fc.assert(
-      fc.property(fc.record({ jamSlug: fc.stringMatching(/^[a-z0-9-]{0,8}$/), submissionId: fc.stringMatching(/^[A-Za-z0-9_ -]{0,6}$/) }), (o) => VALIDATORS['katajam:rating-cast'](o) === (check?.(o) === true)),
+      fc.property(
+        fc.record({
+          jamSlug: fc.stringMatching(/^[a-z0-9-]{0,8}$/),
+          submissionId: fc.stringMatching(/^[A-Za-z0-9_ -]{0,6}$/),
+        }),
+        (o) => VALIDATORS['katajam:rating-cast'](o) === (check?.(o) === true),
+      ),
     );
   });
 });
@@ -63,8 +84,12 @@ describe('bus behaviour', () => {
     bus.emit('katajam:rating-cast', { jamSlug: 'tiny-worlds', submissionId: 's2' });
     expect(got).toEqual([{ jamSlug: 'tiny-worlds', submissionId: 's1' }]);
     expect(invalid).toEqual(['katajam:rating-cast']);
-    expect(() => bus.emit('katajam:team-changed', { jamSlug: 'X', teamId: null })).toThrow(/invalid/);
-    expect(() => createBus().emit('katajam:team-changed', { jamSlug: 'ok-jam', teamId: null })).not.toThrow();
+    expect(() => bus.emit('katajam:team-changed', { jamSlug: 'X', teamId: null })).toThrow(
+      /invalid/,
+    );
+    expect(() =>
+      createBus().emit('katajam:team-changed', { jamSlug: 'ok-jam', teamId: null }),
+    ).not.toThrow();
   });
 });
 
@@ -96,7 +121,10 @@ describe('api client helpers', () => {
     const seen: Request[] = [];
     const fetchMock = (async (input: Request) => {
       seen.push(input);
-      return new Response(JSON.stringify({ data: [], nextCursor: null }), { status: 200, headers: { 'content-type': 'application/json' } });
+      return new Response(JSON.stringify({ data: [], nextCursor: null }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
     }) as unknown as typeof fetch;
     // Node has no page origin: an absolute API base (the browser uses '/api/v1').
     const api = createApi({ apiBase: 'http://127.0.0.1/api/v1', token: 'tok', fetch: fetchMock });
@@ -131,8 +159,30 @@ describe('leaderboard presentation (shared by Svelte and React views)', () => {
       status: 'final' as const,
       publishedAt: '2027-03-26T00:00:00Z',
       entries: [
-        { rank: 1, ranked: true, submissionId: 'a', teamId: 't', teamName: 'Gold', ratingsCount: 3, weightedVotes: 4, rawScore: 4.5, score: 4.2, criteria: {} },
-        { rank: null, ranked: false, submissionId: 'b', teamId: 'u', teamName: 'Late', ratingsCount: 1, weightedVotes: 1, rawScore: null, score: null, criteria: {} },
+        {
+          rank: 1,
+          ranked: true,
+          submissionId: 'a',
+          teamId: 't',
+          teamName: 'Gold',
+          ratingsCount: 3,
+          weightedVotes: 4,
+          rawScore: 4.5,
+          score: 4.2,
+          criteria: {},
+        },
+        {
+          rank: null,
+          ranked: false,
+          submissionId: 'b',
+          teamId: 'u',
+          teamName: 'Late',
+          ratingsCount: 1,
+          weightedVotes: 1,
+          rawScore: null,
+          score: null,
+          criteria: {},
+        },
       ],
     };
     expect(rows(board)).toEqual([

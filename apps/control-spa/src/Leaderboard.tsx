@@ -1,6 +1,6 @@
 /** The control SPA's leaderboard in React, from the same presentation rules as the Svelte remote. */
 import { useEffect } from 'react';
-import { createApi, problemMessage } from '@katajam/api-client';
+import { createApi, problemMessage, ProblemError } from '@katajam/api-client';
 import { Alert, Loading, PageTitle, useAsync } from '@katajam/ds';
 import type { MountContext } from '@katajam/platform';
 import { caption, rows } from '../../../remotes/leaderboard/src/model';
@@ -9,8 +9,10 @@ export default function Leaderboard({ ctx }: { ctx: MountContext }) {
   const slug = ctx.params.slug ?? '';
   const board = useAsync(async () => {
     const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
-    const { data, error } = await api.GET('/api/v1/jams/{slug}/leaderboard', { params: { path: { slug } } });
-    if (error) throw error;
+    const { data, error } = await api.GET('/api/v1/jams/{slug}/leaderboard', {
+      params: { path: { slug } },
+    });
+    if (error) throw new ProblemError(error);
     return data;
   }, [slug]);
   const { reload } = board;

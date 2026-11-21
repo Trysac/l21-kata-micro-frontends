@@ -36,6 +36,27 @@ const types: Record<string, string> = {
   '.usdz': 'model/vnd.usdz+zip',
 };
 
+/** The deploy's _headers file (Cloudflare/Netlify syntax), so local runs cache like production. */
+const rules: { pattern: string; headers: Record<string, string> }[] = [];
+const headersFile = join(root, '_headers');
+if (existsSync(headersFile))
+  for (const line of readFileSync(headersFile, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) rules.push({ pattern: line.trim(), headers: {} });
+    else {
+      const [k, ...v] = line.trim().split(':');
+      const rule = rules.at(-1);
+      if (rule && k) rule.headers[k.toLowerCase()] = v.join(':').trim();
+    }
+  }
+const matches = (pattern: string, path: string) =>
+  pattern.endsWith('*') ? path.startsWith(pattern.slice(0, -1)) : path === pattern;
+const headersFor = (path: string) =>
+  Object.assign(
+    {},
+    ...rules.filter((r) => matches(r.pattern, path)).map((r) => r.headers),
+  ) as Record<string, string>;
+
 createServer((req, res) => {
   let path: string;
   try {
@@ -53,6 +74,7 @@ createServer((req, res) => {
   const headers = {
     'X-Content-Type-Options': 'nosniff',
     'Content-Security-Policy': "frame-ancestors 'none'",
+    ...headersFor(path),
   };
   if (!existsSync(file)) {
     const nf = join(root, '404.html');

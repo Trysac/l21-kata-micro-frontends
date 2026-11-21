@@ -3,9 +3,18 @@
  * the same header, sign-in and account pages and the comparison measures only the composition:
  * the core service worker start-up, the layout and the session pages.
  */
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { createApi, problemMessage } from '@katajam/api-client';
-import { Alert, Button, Card, Loading, PageTitle, SelectField, TextField, useAsync } from '@katajam/ds';
+import { useState, type SubmitEvent, type ReactNode } from 'react';
+import { createApi, problemMessage, ProblemError } from '@katajam/api-client';
+import {
+  Alert,
+  Button,
+  Card,
+  Loading,
+  PageTitle,
+  SelectField,
+  TextField,
+  useAsync,
+} from '@katajam/ds';
 import { routePath, saveSession, type Role, type Session } from '@katajam/platform';
 
 export const API_BASE = '/api/v1';
@@ -15,7 +24,8 @@ export const API_BASE = '/api/v1';
  * page, so the first /api/v1 request is answered by it.
  */
 export async function startCore(): Promise<void> {
-  if (!('serviceWorker' in navigator)) throw new Error('This browser has no service workers: the demo backend cannot run.');
+  if (!('serviceWorker' in navigator))
+    throw new Error('This browser has no service workers: the demo backend cannot run.');
   await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller)
@@ -28,6 +38,8 @@ export async function startCore(): Promise<void> {
         { once: true },
       );
     });
+  // Warm the core: its first request loads the demo seed; start that before any screen asks.
+  void fetch(`${API_BASE}/jams?limit=1`).catch(() => undefined);
 }
 
 export interface NavLink {
@@ -101,18 +113,28 @@ export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(ev: FormEvent) {
+  async function submit(ev: SubmitEvent) {
     ev.preventDefault();
     setBusy(true);
     setError(null);
     const api = createApi({ apiBase: API_BASE });
-    const { data, error: err } = await api.POST('/api/v1/auth/demo-token', { body: { role, handle } });
+    const { data, error: err } = await api.POST('/api/v1/auth/demo-token', {
+      body: { role, handle },
+    });
     setBusy(false);
     if (err) {
       setError(problemMessage(err));
       return;
     }
-    const s: Session = { token: data.accessToken, user: { id: data.user.id, handle: data.user.handle, role: data.user.role, judgeType: data.user.judgeType ?? null } };
+    const s: Session = {
+      token: data.accessToken,
+      user: {
+        id: data.user.id,
+        handle: data.user.handle,
+        role: data.user.role,
+        judgeType: data.user.judgeType ?? null,
+      },
+    };
     saveSession(s);
     onSignedIn(s);
   }
@@ -160,7 +182,7 @@ export function Account({ session }: { session: Session | null }) {
     const { data, error } = await api.GET('/api/v1/participants/{participantId}', {
       params: { path: { participantId: session.user.id } },
     });
-    if (error) throw error;
+    if (error) throw new ProblemError(error);
     return data;
   }, [session?.user.id]);
   if (!session)

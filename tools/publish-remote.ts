@@ -11,7 +11,13 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseRegistry, REMOTE_NAMES, type RegistryEntry, type RemoteName, type RemoteVersion } from '../packages/platform/src/index.ts';
+import {
+  parseRegistry,
+  REMOTE_NAMES,
+  type RegistryEntry,
+  type RemoteName,
+  type RemoteVersion,
+} from '../packages/platform/src/index.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
@@ -35,7 +41,11 @@ export function versionsOf(c: RemoteConfig): string[] {
 }
 
 /** Builds one version of one remote with rsbuild (sequential: laptop limit of 2 processes). */
-export function buildRemote(name: RemoteName, version: string, env: Record<string, string> = {}): number {
+export function buildRemote(
+  name: RemoteName,
+  version: string,
+  env: Record<string, string> = {},
+): number {
   const t0 = Date.now();
   const r = spawnSync(`rsbuild build -c remotes/${name}/rsbuild.config.ts`, {
     shell: true,
@@ -54,7 +64,11 @@ export function integrity(file: string): string {
 function version(name: RemoteName, v: string): RemoteVersion {
   const manifest = join(DIST, 'remotes', name, v, 'mf-manifest.json');
   if (!existsSync(manifest)) throw new Error(`missing ${name}@${v}: publish it first`);
-  return { version: v, entry: `../remotes/${name}/${v}/mf-manifest.json`, integrity: integrity(manifest) };
+  return {
+    version: v,
+    entry: `../remotes/${name}/${v}/mf-manifest.json`,
+    integrity: integrity(manifest),
+  };
 }
 
 export function writeRegistry(config: Config): void {
@@ -63,7 +77,9 @@ export function writeRegistry(config: Config): void {
     return {
       name,
       ...version(name, c.stable),
-      ...(c.canary ? { canary: { ...version(name, c.canary.version), percent: c.canary.percent } } : {}),
+      ...(c.canary
+        ? { canary: { ...version(name, c.canary.version), percent: c.canary.percent } }
+        : {}),
       ...(c.previous?.length ? { previous: c.previous.map((v) => version(name, v)) } : {}),
     };
   });
@@ -72,7 +88,10 @@ export function writeRegistry(config: Config): void {
   writeFileSync(join(DIST, 'registry', 'remotes.json'), JSON.stringify(registry, null, 2) + '\n');
 }
 
-export function publish(names: readonly RemoteName[], config = loadConfig()): Record<string, number> {
+export function publish(
+  names: readonly RemoteName[],
+  config = loadConfig(),
+): Record<string, number> {
   const times: Record<string, number> = {};
   for (const name of names) {
     const c = config.remotes[name];
@@ -93,7 +112,8 @@ if (import.meta.main) {
       process.exit(2);
     }
     const times = publish(names, config);
-    for (const [k, ms] of Object.entries(times)) console.log(`published ${k} in ${(ms / 1000).toFixed(1)} s`);
+    for (const [k, ms] of Object.entries(times))
+      console.log(`published ${k} in ${(ms / 1000).toFixed(1)} s`);
   }
   console.log('wrote dist/registry/remotes.json');
 }

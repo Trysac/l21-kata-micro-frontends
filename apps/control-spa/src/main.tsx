@@ -9,7 +9,15 @@ import { createBus } from '@katajam/bus';
 import { Alert, Button, Loading, PageTitle } from '@katajam/ds';
 import { Account, API_BASE, Frame, NotFound, SignIn, startCore } from '@katajam/frame';
 import '@katajam/frame/frame.css';
-import { loadSession, parseRoute, routePath, saveSession, type MountContext, type Route, type Session } from '@katajam/platform';
+import {
+  loadSession,
+  parseRoute,
+  routePath,
+  saveSession,
+  type MountContext,
+  type Route,
+  type Session,
+} from '@katajam/platform';
 
 const Jams = lazy(() => import('../../../remotes/jams/src/App'));
 const Teams = lazy(() => import('../../../remotes/teams/src/App'));
@@ -43,7 +51,9 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     return (
       <div className="kj-stack">
         <PageTitle>This part of the app is unavailable</PageTitle>
-        <Alert tone="error">Something went wrong on this page. The rest of the app still works.</Alert>
+        <Alert tone="error">
+          Something went wrong on this page. The rest of the app still works.
+        </Alert>
         <div className="kj-actions">
           <Button variant="primary" onClick={() => this.setState({ failed: false })}>
             Try again
@@ -61,16 +71,35 @@ function App() {
     location.hash = path.replace(/^#/, '');
   }, []);
   const slug = route.params.slug;
-  const ctx: MountContext = { apiBase: API_BASE, session, params: route.params, navigate, bus, lang: 'en' };
+  const ctx: MountContext = {
+    apiBase: API_BASE,
+    session,
+    params: route.params,
+    navigate,
+    bus,
+    lang: 'en',
+  };
   const links = [
     { href: routePath('jams'), label: 'Jams', current: route.name === 'jams' },
     ...(slug
       ? [
           { href: routePath('jam', { slug }), label: 'Jam', current: route.name === 'jam' },
           { href: routePath('team', { slug }), label: 'Team', current: route.name === 'team' },
-          { href: routePath('submission', { slug }), label: 'Submission', current: route.name === 'submission' },
-          { href: routePath('judging', { slug }), label: 'Judging', current: route.name === 'judging' },
-          { href: routePath('leaderboard', { slug }), label: 'Leaderboard', current: route.name === 'leaderboard' },
+          {
+            href: routePath('submission', { slug }),
+            label: 'Submission',
+            current: route.name === 'submission',
+          },
+          {
+            href: routePath('judging', { slug }),
+            label: 'Judging',
+            current: route.name === 'judging',
+          },
+          {
+            href: routePath('leaderboard', { slug }),
+            label: 'Leaderboard',
+            current: route.name === 'leaderboard',
+          },
         ]
       : []),
     { href: routePath('account'), label: 'Account', current: route.name === 'account' },
@@ -120,7 +149,12 @@ function App() {
         setSession(null);
         navigate(routePath('jams'));
       }}
-      footer={<p>Control: the same screens as one modular React SPA with lazy routes. The backend is the L13 core running in a service worker.</p>}
+      footer={
+        <p>
+          Control: the same screens as one modular React SPA with lazy routes. The backend is the
+          L13 core running in a service worker.
+        </p>
+      }
     >
       <Boundary key={key}>
         <Suspense fallback={<Loading label="Loading this part of the app…" />}>

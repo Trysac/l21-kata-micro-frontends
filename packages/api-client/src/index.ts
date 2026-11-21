@@ -66,6 +66,16 @@ export async function allPages<T>(
   return out;
 }
 
+/** An API failure as an Error, carrying the problem+json body (code, status, detail). */
+export class ProblemError extends Error {
+  readonly problem: unknown;
+  constructor(problem: unknown) {
+    super(problemMessage(problem));
+    this.name = 'ProblemError';
+    this.problem = problem;
+  }
+}
+
 /** A readable message from an error body (problem+json) or anything else. */
 export function problemMessage(error: unknown, fallback = 'Something went wrong.'): string {
   const p = error as Partial<Problem> | null;
@@ -81,7 +91,7 @@ export function problemMessage(error: unknown, fallback = 'Something went wrong.
 
 /** The problem code (`conflict-of-interest`, `submission-locked`…), when there is one. */
 export function problemCode(error: unknown): string | null {
-  const p = error as { code?: unknown } | null;
+  const p = (error instanceof ProblemError ? error.problem : error) as { code?: unknown } | null;
   return p && typeof p.code === 'string' ? p.code : null;
 }
 

@@ -18,21 +18,25 @@ const SLUG = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/;
 export const VALIDATORS: { [K in BusEventName]: (d: unknown) => d is BusEvents[K] } = {
   'katajam:rating-cast': (d): d is BusEvents['katajam:rating-cast'] => {
     const o = d as Record<string, unknown> | null;
-    return keysAre(o, ['jamSlug', 'submissionId']) && isSlug(o?.jamSlug) && isId(o?.submissionId);
+    return keysAre(o, ['jamSlug', 'submissionId']) && isSlug(o.jamSlug) && isId(o.submissionId);
   },
   'katajam:submission-saved': (d): d is BusEvents['katajam:submission-saved'] => {
     const o = d as Record<string, unknown> | null;
     return (
       keysAre(o, ['jamSlug', 'submissionId', 'version']) &&
-      isSlug(o?.jamSlug) &&
-      isId(o?.submissionId) &&
-      Number.isInteger(o?.version) &&
-      (o?.version as number) >= 1
+      isSlug(o.jamSlug) &&
+      isId(o.submissionId) &&
+      Number.isInteger(o.version) &&
+      (o.version as number) >= 1
     );
   },
   'katajam:team-changed': (d): d is BusEvents['katajam:team-changed'] => {
     const o = d as Record<string, unknown> | null;
-    return keysAre(o, ['jamSlug', 'teamId']) && isSlug(o?.jamSlug) && (o?.teamId === null || isId(o?.teamId));
+    return (
+      keysAre(o, ['jamSlug', 'teamId']) &&
+      isSlug(o.jamSlug) &&
+      (o.teamId === null || isId(o.teamId))
+    );
   },
 };
 
@@ -50,7 +54,10 @@ export interface Bus {
 }
 
 /** A bus on an EventTarget (the shell passes one; tests pass their own). */
-export function createBus(target: EventTarget = new EventTarget(), onInvalid?: (type: string) => void): Bus {
+export function createBus(
+  target: EventTarget = new EventTarget(),
+  onInvalid?: (type: string) => void,
+): Bus {
   return {
     emit(type, detail) {
       if (!VALIDATORS[type](detail)) throw new TypeError(`bus: invalid ${type} event`);

@@ -2,9 +2,19 @@
  * mfe-jams: jam list, jam page (phases, theme, schedule, criteria) and the organizer's controls
  * (create a jam, advance its phase). Talks only to the API and the URL; knows no other remote.
  */
-import { useState, type FormEvent } from 'react';
-import { createApi, nextPhase, problemMessage, type Jam } from '@katajam/api-client';
-import { Alert, Badge, Button, Card, Loading, PageTitle, SelectField, TextField, useAsync } from '@katajam/ds';
+import { useState, type SubmitEvent } from 'react';
+import { createApi, nextPhase, problemMessage, type Jam, ProblemError } from '@katajam/api-client';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Loading,
+  PageTitle,
+  SelectField,
+  TextField,
+  useAsync,
+} from '@katajam/ds';
 import { routePath, type MountContext } from '@katajam/platform';
 
 const PHASE_LABEL: Record<Jam['phase'], string> = {
@@ -29,7 +39,7 @@ function JamList({ ctx }: { ctx: MountContext }) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const jams = useAsync(async () => {
     const { data, error } = await api.GET('/api/v1/jams', { params: { query: { limit: 50 } } });
-    if (error) throw error;
+    if (error) throw new ProblemError(error);
     return data.data;
   }, [ctx.session?.token]);
   return (
@@ -51,7 +61,9 @@ function JamList({ ctx }: { ctx: MountContext }) {
           ))}
         </ul>
       ) : null}
-      {ctx.session?.user.role === 'organizer' ? <CreateJam ctx={ctx} onCreated={jams.reload} /> : null}
+      {ctx.session?.user.role === 'organizer' ? (
+        <CreateJam ctx={ctx} onCreated={jams.reload} />
+      ) : null}
     </div>
   );
 }
@@ -73,7 +85,7 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  async function submit(ev: FormEvent) {
+  async function submit(ev: SubmitEvent) {
     ev.preventDefault();
     setBusy(true);
     setError(null);
@@ -109,7 +121,12 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
   return (
     <Card title="Create a jam">
       <form className="kj-stack" onSubmit={(e) => void submit(e)}>
-        <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        <TextField
+          label="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
         <TextField
           label="Slug"
           hint="Lowercase letters, digits and hyphens; it becomes the address of the jam."
@@ -118,8 +135,20 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
           pattern="[a-z0-9][a-z0-9-]{1,62}[a-z0-9]"
           required
         />
-        <TextField label="Theme (hidden until the jam runs)" value={theme} onChange={(e) => setTheme(e.target.value)} required />
-        <TextField label="Maximum team size" type="number" min={1} max={10} value={maxTeamSize} onChange={(e) => setMaxTeamSize(e.target.value)} />
+        <TextField
+          label="Theme (hidden until the jam runs)"
+          value={theme}
+          onChange={(e) => setTheme(e.target.value)}
+          required
+        />
+        <TextField
+          label="Maximum team size"
+          type="number"
+          min={1}
+          max={10}
+          value={maxTeamSize}
+          onChange={(e) => setMaxTeamSize(e.target.value)}
+        />
         <SelectField
           label="AI policy"
           value={aiPolicy}
@@ -146,14 +175,15 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const jam = useAsync(async () => {
     const { data, error } = await api.GET('/api/v1/jams/{slug}', { params: { path: { slug } } });
-    if (error) throw error;
+    if (error) throw new ProblemError(error);
     return data;
   }, [slug, ctx.session?.token]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
 
   if (jam.loading && !jam.data) return <Loading />;
-  if (jam.error || !jam.data) return <Alert tone="error">{problemMessage(jam.error, 'Jam not found.')}</Alert>;
+  if (jam.error || !jam.data)
+    return <Alert tone="error">{problemMessage(jam.error, 'Jam not found.')}</Alert>;
   const j = jam.data;
   const next = nextPhase(j.phase);
   const isOwner = ctx.session?.user.role === 'organizer' && ctx.session.user.id === j.ownerId;

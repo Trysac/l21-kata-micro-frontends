@@ -33,17 +33,25 @@ export const CSP = [
 export const SHARED_REACT = {
   react: { singleton: true, requiredVersion: '^19.0.0' },
   'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+  // Subpaths are separate shared modules: without these each remote bundled its own
+  // react-dom/client (about 60 KB gzip each), caught by check-dist (devlog E012).
+  'react-dom/client': { singleton: true, requiredVersion: '^19.0.0' },
+  'react/jsx-runtime': { singleton: true, requiredVersion: '^19.0.0' },
   '@katajam/ds': { singleton: true, requiredVersion: '^1.0.0' },
 } as const;
 
 export function remoteConfig(opts: { name: string; dir: string; svelte?: boolean }): RsbuildConfig {
-  const pkg = JSON.parse(readFileSync(join(opts.dir, 'package.json'), 'utf8')) as { version: string };
+  const pkg = JSON.parse(readFileSync(join(opts.dir, 'package.json'), 'utf8')) as {
+    version: string;
+  };
   const version = process.env.REMOTE_VERSION ?? pkg.version;
   const judgingUi = process.env.JUDGING_UI ?? (version.startsWith('1.') ? 'select' : 'stars');
   return defineConfig({
     root: opts.dir,
     plugins: [
-      opts.svelte ? pluginSvelte() : pluginReact(),
+      opts.svelte
+        ? pluginSvelte({ svelteLoaderOptions: { compilerOptions: { customElement: true } } })
+        : pluginReact(),
       pluginModuleFederation({
         name: `mfe_${opts.name}`,
         exposes: { './mount': opts.svelte ? './src/mount.ts' : './src/mount.tsx' },

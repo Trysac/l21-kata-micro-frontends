@@ -2,8 +2,8 @@
  * mfe-teams: create a team (the caller becomes captain), join one with its invite code, see the
  * members, leave. The API has no "my teams" read, so this browser remembers the team id per jam.
  */
-import { useState, type FormEvent } from 'react';
-import { createApi, problemMessage } from '@katajam/api-client';
+import { useState, type SubmitEvent } from 'react';
+import { createApi, problemMessage, ProblemError } from '@katajam/api-client';
 import { Alert, Button, Card, Loading, PageTitle, TextField, useAsync } from '@katajam/ds';
 import { myTeam, routePath, setMyTeam, type MountContext } from '@katajam/platform';
 
@@ -26,7 +26,11 @@ export default function TeamsApp({ ctx }: { ctx: MountContext }) {
   return (
     <div className="kj-stack">
       <PageTitle>Team</PageTitle>
-      {teamId ? <MyTeam ctx={ctx} teamId={teamId} onLeft={() => change(null)} /> : <NoTeam ctx={ctx} slug={slug} onJoined={change} />}
+      {teamId ? (
+        <MyTeam ctx={ctx} teamId={teamId} onLeft={() => change(null)} />
+      ) : (
+        <NoTeam ctx={ctx} slug={slug} onJoined={change} />
+      )}
       <p>
         <a href={routePath('jam', { slug })}>Back to the jam</a>
       </p>
@@ -34,24 +38,35 @@ export default function TeamsApp({ ctx }: { ctx: MountContext }) {
   );
 }
 
-function NoTeam({ ctx, slug, onJoined }: { ctx: MountContext; slug: string; onJoined: (id: string) => void }) {
+function NoTeam({
+  ctx,
+  slug,
+  onJoined,
+}: {
+  ctx: MountContext;
+  slug: string;
+  onJoined: (id: string) => void;
+}) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
 
-  async function create(ev: FormEvent) {
+  async function create(ev: SubmitEvent) {
     ev.preventDefault();
     setBusy('create');
     setError(null);
-    const { data, error: err } = await api.POST('/api/v1/jams/{slug}/teams', { params: { path: { slug } }, body: { name } });
+    const { data, error: err } = await api.POST('/api/v1/jams/{slug}/teams', {
+      params: { path: { slug } },
+      body: { name },
+    });
     setBusy(null);
     if (err) setError(problemMessage(err));
     else onJoined(data.id);
   }
 
-  async function join(ev: FormEvent) {
+  async function join(ev: SubmitEvent) {
     ev.preventDefault();
     const me = ctx.session?.user.id;
     if (!me) return;
@@ -71,7 +86,12 @@ function NoTeam({ ctx, slug, onJoined }: { ctx: MountContext; slug: string; onJo
     <>
       <Card title="Form a team">
         <form className="kj-stack" onSubmit={(e) => void create(e)}>
-          <TextField label="Team name" value={name} onChange={(e) => setName(e.target.value)} required />
+          <TextField
+            label="Team name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
           <div className="kj-actions">
             <Button type="submit" variant="primary" busy={busy === 'create'}>
               Create team
@@ -81,7 +101,13 @@ function NoTeam({ ctx, slug, onJoined }: { ctx: MountContext; slug: string; onJo
       </Card>
       <Card title="Join a team">
         <form className="kj-stack" onSubmit={(e) => void join(e)}>
-          <TextField label="Invite code" hint="Ask your captain for the team's invite code." value={code} onChange={(e) => setCode(e.target.value)} required />
+          <TextField
+            label="Invite code"
+            hint="Ask your captain for the team's invite code."
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            required
+          />
           <div className="kj-actions">
             <Button type="submit" busy={busy === 'join'}>
               Join team
@@ -94,11 +120,21 @@ function NoTeam({ ctx, slug, onJoined }: { ctx: MountContext; slug: string; onJo
   );
 }
 
-function MyTeam({ ctx, teamId, onLeft }: { ctx: MountContext; teamId: string; onLeft: () => void }) {
+function MyTeam({
+  ctx,
+  teamId,
+  onLeft,
+}: {
+  ctx: MountContext;
+  teamId: string;
+  onLeft: () => void;
+}) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
   const team = useAsync(async () => {
-    const { data, error } = await api.GET('/api/v1/teams/{teamId}', { params: { path: { teamId } } });
-    if (error) throw error;
+    const { data, error } = await api.GET('/api/v1/teams/{teamId}', {
+      params: { path: { teamId } },
+    });
+    if (error) throw new ProblemError(error);
     return data;
   }, [teamId]);
   const [error, setError] = useState<string | null>(null);
@@ -117,7 +153,8 @@ function MyTeam({ ctx, teamId, onLeft }: { ctx: MountContext; teamId: string; on
   }
 
   if (team.loading && !team.data) return <Loading />;
-  if (team.error || !team.data) return <Alert tone="error">{problemMessage(team.error, 'Team not found.')}</Alert>;
+  if (team.error || !team.data)
+    return <Alert tone="error">{problemMessage(team.error, 'Team not found.')}</Alert>;
   const t = team.data;
   return (
     <Card

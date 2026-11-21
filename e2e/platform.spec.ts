@@ -8,7 +8,13 @@ import { canaryBucket } from '../packages/platform/src/index.ts';
 import { checkA11y, handle, ready, SEED_JAM, signIn } from './helpers';
 
 interface Registry {
-  remotes: { name: string; version: string; entry: string; integrity: string; canary?: { version: string; percent: number } }[];
+  remotes: {
+    name: string;
+    version: string;
+    entry: string;
+    integrity: string;
+    canary?: { version: string; percent: number };
+  }[];
 }
 
 async function patchRegistry(page: Page, patch: (r: Registry) => void): Promise<void> {
@@ -35,7 +41,9 @@ async function withSid(page: Page, id: string): Promise<void> {
   }, id);
 }
 
-test('a remote with a broken entry shows an accessible fallback; the rest works', async ({ page }) => {
+test('a remote with a broken entry shows an accessible fallback; the rest works', async ({
+  page,
+}) => {
   await patchRegistry(page, (r) => {
     const j = r.remotes.find((x) => x.name === 'judging');
     if (j) {
@@ -45,7 +53,9 @@ test('a remote with a broken entry shows an accessible fallback; the rest works'
   });
   await ready(page);
   await page.goto(`#/jams/${SEED_JAM}/judging`);
-  await expect(page.getByRole('heading', { name: 'This part of the app is unavailable' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This part of the app is unavailable' }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await checkA11y(page, 'fallback');
   await page.getByRole('link', { name: 'Go to the jams' }).click();
@@ -61,7 +71,9 @@ test('a manifest that does not match its SHA-384 is never registered', async ({ 
   });
   await ready(page);
   await page.goto(`#/jams/${SEED_JAM}/leaderboard`);
-  await expect(page.getByRole('heading', { name: 'This part of the app is unavailable' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This part of the app is unavailable' }),
+  ).toBeVisible();
   await page.goto('#/platform');
   await expect(page.getByText('integrity-mismatch')).toBeVisible();
 });
@@ -117,9 +129,13 @@ test('an invalid bus event is dropped, never delivered', async ({ page }) => {
   await page.goto(`#/jams/${SEED_JAM}/leaderboard`);
   await expect(page.getByRole('table')).toBeVisible();
   await page.evaluate(() => {
-    window.dispatchEvent(new CustomEvent('katajam:rating-cast', { detail: { jamSlug: 'x', evil: true } }));
+    window.dispatchEvent(
+      new CustomEvent('katajam:rating-cast', { detail: { jamSlug: 'x', evil: true } }),
+    );
   });
-  await expect.poll(() => warnings.some((w) => w.includes('dropped an invalid katajam:rating-cast'))).toBe(true);
+  await expect
+    .poll(() => warnings.some((w) => w.includes('dropped an invalid katajam:rating-cast')))
+    .toBe(true);
 });
 
 test('the phone layout has no horizontal scroll @mobile', async ({ page }) => {
@@ -127,7 +143,9 @@ test('the phone layout has no horizontal scroll @mobile', async ({ page }) => {
   for (const path of ['', `#/jams/${SEED_JAM}`, `#/jams/${SEED_JAM}/leaderboard`, '#/platform']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });

@@ -3,7 +3,7 @@
  * Each route is rendered by one remote through its `mount(el, ctx)`; when a remote fails to load
  * or crashes, the slot shows an accessible fallback with a retry and the rest keeps working.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createBus } from '@katajam/bus';
 import { Alert, Badge, Button, Card, Loading, PageTitle, SelectField } from '@katajam/ds';
 import { Account, API_BASE, Frame, NotFound, SignIn } from '@katajam/frame';
@@ -39,7 +39,13 @@ function useRoute(): Route {
   return route;
 }
 
-export function Shell({ registry, sessionId }: { registry: Map<RemoteName, Picked>; sessionId: string }) {
+export function Shell({
+  registry,
+  sessionId,
+}: {
+  registry: Map<RemoteName, Picked>;
+  sessionId: string;
+}) {
   const route = useRoute();
   const [session, setSession] = useState<Session | null>(() => loadSession());
   const navigate = useCallback((path: string) => {
@@ -52,9 +58,21 @@ export function Shell({ registry, sessionId }: { registry: Map<RemoteName, Picke
       ? [
           { href: routePath('jam', { slug }), label: 'Jam', current: route.name === 'jam' },
           { href: routePath('team', { slug }), label: 'Team', current: route.name === 'team' },
-          { href: routePath('submission', { slug }), label: 'Submission', current: route.name === 'submission' },
-          { href: routePath('judging', { slug }), label: 'Judging', current: route.name === 'judging' },
-          { href: routePath('leaderboard', { slug }), label: 'Leaderboard', current: route.name === 'leaderboard' },
+          {
+            href: routePath('submission', { slug }),
+            label: 'Submission',
+            current: route.name === 'submission',
+          },
+          {
+            href: routePath('judging', { slug }),
+            label: 'Judging',
+            current: route.name === 'judging',
+          },
+          {
+            href: routePath('leaderboard', { slug }),
+            label: 'Leaderboard',
+            current: route.name === 'leaderboard',
+          },
         ]
       : []),
     { href: routePath('account'), label: 'Account', current: route.name === 'account' },
@@ -71,7 +89,12 @@ export function Shell({ registry, sessionId }: { registry: Map<RemoteName, Picke
         setSession(null);
         navigate(routePath('jams'));
       }}
-      footer={<p>Shell + five remotes composed at run time with Module Federation 2. The backend is the L13 core running in a service worker.</p>}
+      footer={
+        <p>
+          Shell + five remotes composed at run time with Module Federation 2. The backend is the L13
+          core running in a service worker.
+        </p>
+      }
     >
       {remote ? (
         <RemoteSlot
@@ -103,7 +126,9 @@ function RemoteSlot({ picked, ctx }: { picked: Picked | undefined; ctx: MountCon
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [attempt, setAttempt] = useState(0);
   const ctxRef = useRef(ctx);
-  ctxRef.current = ctx;
+  useLayoutEffect(() => {
+    ctxRef.current = ctx;
+  });
   useEffect(() => {
     let unmount: (() => void) | null = null;
     let alive = true;
@@ -139,12 +164,20 @@ function RemoteSlot({ picked, ctx }: { picked: Picked | undefined; ctx: MountCon
     };
   }, [picked, attempt]);
   return (
-    <div className="kj-slot" data-remote={picked?.name ?? 'unknown'} data-remote-version={picked?.chosen.version ?? ''} data-state={state}>
+    <div
+      className="kj-slot"
+      data-remote={picked?.name ?? 'unknown'}
+      data-remote-version={picked?.chosen.version ?? ''}
+      data-state={state}
+    >
       {state === 'loading' ? <Loading label="Loading this part of the app…" /> : null}
       {state === 'failed' ? (
         <div className="kj-stack">
           <PageTitle>This part of the app is unavailable</PageTitle>
-          <Alert tone="error">The {picked?.name ?? 'requested'} module could not be loaded. The rest of the app still works.</Alert>
+          <Alert tone="error">
+            The {picked?.name ?? 'requested'} module could not be loaded. The rest of the app still
+            works.
+          </Alert>
           <div className="kj-actions">
             <Button variant="primary" onClick={() => setAttempt((a) => a + 1)}>
               Try again
@@ -161,7 +194,13 @@ function RemoteSlot({ picked, ctx }: { picked: Picked | undefined; ctx: MountCon
 }
 
 /** Demo page: which version of each remote this tab runs, its canary bucket and integrity. */
-function Platform({ registry, sessionId }: { registry: Map<RemoteName, Picked>; sessionId: string }) {
+function Platform({
+  registry,
+  sessionId,
+}: {
+  registry: Map<RemoteName, Picked>;
+  sessionId: string;
+}) {
   const rows = useMemo(() => [...registry.values()], [registry]);
   const [overrides, setOverrides] = useState(storedOverrides);
   return (
@@ -172,16 +211,27 @@ function Platform({ registry, sessionId }: { registry: Map<RemoteName, Picked>; 
       </p>
       <div className="kj-grid">
         {rows.map((p) => {
-          const versions = [p.entry, ...(p.entry.canary ? [p.entry.canary] : []), ...(p.entry.previous ?? [])].map((v) => v.version);
+          const versions = [
+            p.entry,
+            ...(p.entry.canary ? [p.entry.canary] : []),
+            ...(p.entry.previous ?? []),
+          ].map((v) => v.version);
           return (
             <Card key={p.name} title={`mfe-${p.name}`}>
               <p>
                 Running <Badge tone="accent">{p.chosen.version}</Badge>{' '}
-                {p.status === 'ok' ? <Badge>integrity ok</Badge> : <Badge tone="warning">{p.status}</Badge>}
+                {p.status === 'ok' ? (
+                  <Badge>integrity ok</Badge>
+                ) : p.status === 'pending' ? (
+                  <Badge>not loaded yet</Badge>
+                ) : (
+                  <Badge tone="warning">{p.status}</Badge>
+                )}
               </p>
               {p.entry.canary ? (
                 <p>
-                  Canary {p.entry.canary.version} for {p.entry.canary.percent} % of sessions; this tab's bucket is {canaryBucket(sessionId, p.name)}.
+                  Canary {p.entry.canary.version} for {p.entry.canary.percent} % of sessions; this
+                  tab's bucket is {canaryBucket(sessionId, p.name)}.
                 </p>
               ) : null}
               <SelectField
@@ -192,7 +242,10 @@ function Platform({ registry, sessionId }: { registry: Map<RemoteName, Picked>; 
                   setOverrides(next);
                   storeOverrides(next);
                 }}
-                options={[{ value: '', label: 'Automatic (stable or canary)' }, ...versions.map((v) => ({ value: v, label: v }))]}
+                options={[
+                  { value: '', label: 'Automatic (stable or canary)' },
+                  ...versions.map((v) => ({ value: v, label: v })),
+                ]}
               />
             </Card>
           );
