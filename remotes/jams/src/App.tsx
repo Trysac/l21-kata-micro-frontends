@@ -84,6 +84,9 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
   const [aiPolicy, setAiPolicy] = useState<Jam['aiPolicy']>('disclosed');
   // CS1: an extra criterion rated only on submissions that declare AI use.
   const [aiUsage, setAiUsage] = useState(false);
+  // CS2: weight of each judge type in the results.
+  const [staffWeight, setStaffWeight] = useState('2');
+  const [guestWeight, setGuestWeight] = useState('3');
   const [aiUsageWeight, setAiUsageWeight] = useState('3');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +107,8 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
         aiPolicy,
         graceMinutes: 30,
         minRatings: 1,
-        judgeWeight: 2,
+        judgeWeight: Number(staffWeight),
+        judgeWeights: { staff: Number(staffWeight), guest: Number(guestWeight) },
         criteria: [
           { key: 'fun', name: 'Fun', weight: 2 },
           { key: 'theme', name: 'Theme', weight: 1 },
@@ -163,6 +167,22 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
             { value: 'disclosed', label: 'Allowed if disclosed' },
             { value: 'forbidden', label: 'Forbidden' },
           ]}
+        />
+        <TextField
+          label="Weight of staff judges"
+          type="number"
+          min={1}
+          max={10}
+          value={staffWeight}
+          onChange={(e) => setStaffWeight(e.target.value)}
+        />
+        <TextField
+          label="Weight of guest judges"
+          type="number"
+          min={1}
+          max={10}
+          value={guestWeight}
+          onChange={(e) => setGuestWeight(e.target.value)}
         />
         <Checkbox
           label="Add an AI usage criterion (rated only on submissions that declare AI use)"
@@ -246,6 +266,12 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           </dd>
           <dt>Judging ends</dt>
           <dd>{j.schedule.judgingEndsAt}</dd>
+          <dt>Judge weights</dt>
+          <dd>
+            {j.judgeWeights
+              ? `Staff ×${String(j.judgeWeights.staff)}, guest ×${String(j.judgeWeights.guest)}`
+              : `×${String(j.judgeWeight)}`}
+          </dd>
           <dt>Criteria</dt>
           <dd>
             {j.criteria.map((c) => `${c.name} ×${String(c.weight)}`).join(', ')}

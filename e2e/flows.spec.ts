@@ -379,6 +379,58 @@ test.describe('common flows @flow', () => {
     await expect(plain.getByText('Rating saved for Hands game.')).toBeVisible();
   });
 
+  test('CS2 a guest judge signs in and rates with the guest weight', async ({ page }) => {
+    await ready(page);
+    await page.goto('#/login');
+    await page.getByLabel('Role').selectOption('judge');
+    await page.getByLabel('Judge type').selectOption('guest');
+    const me = handle('guest');
+    await page.getByLabel('Handle').fill(me);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText(`${me} (judge)`)).toBeVisible();
+    await page.goto('#/account');
+    await expect(page.getByText('guest', { exact: true })).toBeVisible();
+    await page.goto(`#/jams/${SEED_JAM}/judging`);
+    const first = page.getByRole('list', { name: 'Submissions' }).getByRole('listitem').first();
+    const title = (await first.getByRole('heading').innerText()).trim();
+    await first.getByRole('button', { name: `Rate ${title}` }).click();
+    await first.getByRole('button', { name: 'Save rating' }).click();
+    await expect(first.getByText(`Rating saved for ${title}.`)).toBeVisible();
+    const session = await page.evaluate(
+      () => JSON.parse(sessionStorage.getItem('katajam-session') ?? '{}') as { token: string },
+    );
+    const subs = await api<{ data: { id: string; title: string }[] }>(
+      page,
+      'GET',
+      `/jams/${SEED_JAM}/submissions?limit=100`,
+      undefined,
+      session.token,
+    );
+    const id = subs.data.data.find((x) => x.title === title)?.id ?? '';
+    const mine = await api<{ weight: number }>(
+      page,
+      'GET',
+      `/submissions/${id}/ratings/me`,
+      undefined,
+      session.token,
+    );
+    expect(mine.data.weight).toBe(3);
+  });
+
+  test('CS2 an organizer sets the judge weights of a new jam', async ({ page }) => {
+    await ready(page);
+    await signIn(page, 'organizer', handle('org'));
+    const slug = handle('weights').replace(/[^a-z0-9-]/g, '');
+    await page.getByLabel('Title').fill('Weighted Jam');
+    await page.getByLabel('Slug').fill(slug);
+    await page.getByLabel('Theme (hidden until the jam runs)').fill('Scales');
+    await page.getByLabel('Weight of staff judges').fill('1');
+    await page.getByLabel('Weight of guest judges').fill('4');
+    await page.getByRole('button', { name: 'Create jam' }).click();
+    await expect(page.getByRole('heading', { name: 'Weighted Jam' })).toBeVisible();
+    await expect(page.getByText('Staff ×1, guest ×4')).toBeVisible();
+  });
+
   test('accessibility of the main views', async ({ page }) => {
     await ready(page);
     await checkA11y(page, 'jams');

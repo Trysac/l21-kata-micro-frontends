@@ -109,6 +109,8 @@ export function Frame({
 /** Demo sign-in: a role and a handle give a demo token (POST /auth/demo-token). */
 export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
   const [role, setRole] = useState<Role>('participant');
+  // CS2: guest judges weigh more than staff judges.
+  const [judgeType, setJudgeType] = useState<'staff' | 'guest'>('staff');
   const [handle, setHandle] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,7 +121,7 @@ export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
     setError(null);
     const api = createApi({ apiBase: API_BASE });
     const { data, error: err } = await api.POST('/api/v1/auth/demo-token', {
-      body: { role, handle },
+      body: role === 'judge' ? { role, handle, judgeType } : { role, handle },
     });
     setBusy(false);
     if (err) {
@@ -154,6 +156,18 @@ export function SignIn({ onSignedIn }: { onSignedIn: (s: Session) => void }) {
               { value: 'organizer', label: 'Organizer' },
             ]}
           />
+          {role === 'judge' ? (
+            <SelectField
+              label="Judge type"
+              hint="Guest judges weigh more than staff judges in the results."
+              value={judgeType}
+              onChange={(e) => setJudgeType(e.target.value as 'staff' | 'guest')}
+              options={[
+                { value: 'staff', label: 'Staff' },
+                { value: 'guest', label: 'Guest' },
+              ]}
+            />
+          ) : null}
           <TextField
             label="Handle"
             hint="3–32 characters: lowercase letters, digits or hyphens. The same handle and role give back the same account."
@@ -204,6 +218,12 @@ export function Account({ session }: { session: Session | null }) {
           <dl className="kj-dl">
             <dt>Role</dt>
             <dd>{profile.data.role}</dd>
+            {session.user.judgeType ? (
+              <>
+                <dt>Judge type</dt>
+                <dd>{session.user.judgeType}</dd>
+              </>
+            ) : null}
             <dt>Account id</dt>
             <dd>
               <code>{profile.data.id}</code>
