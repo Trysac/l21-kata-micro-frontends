@@ -95,7 +95,10 @@ function RatingForm({
   submission: Submission;
 }) {
   const api = createApi({ apiBase: ctx.apiBase, token: ctx.session?.token });
-  const criteria = jam.criteria;
+  // CS1: the reserved ai-usage criterion applies only when the submission declares AI use.
+  const criteria = jam.criteria.filter(
+    (c) => c.key !== 'ai-usage' || submission.aiDeclaration.used,
+  );
   const existing = useAsync(async () => {
     const { data, error, response } = await api.GET(
       '/api/v1/submissions/{submissionId}/ratings/me',

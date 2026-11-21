@@ -113,11 +113,18 @@ test('the platform page overrides a version for this tab', async ({ page }) => {
   await ready(page);
   await page.goto('#/platform');
   await expect(page.getByRole('heading', { name: 'Platform' })).toBeVisible();
-  await page.getByLabel('Version of mfe-judging').selectOption('2.0.0');
+  // The canary of the published registry, whatever its number (CS1 bumped it).
+  const canary = await page.evaluate(async () => {
+    const r = (await (await fetch('/registry/remotes.json')).json()) as {
+      remotes: { name: string; canary?: { version: string } }[];
+    };
+    return r.remotes.find((e) => e.name === 'judging')?.canary?.version ?? '';
+  });
+  await page.getByLabel('Version of mfe-judging').selectOption(canary);
   await page.getByRole('button', { name: 'Reload with these versions' }).click();
   await page.goto(`#/jams/${SEED_JAM}/judging`);
-  await expect(page.locator('[data-judging-ui]')).toHaveAttribute('data-remote-version', '2.0.0');
-  await checkA11y(page, 'judging 2.0.0');
+  await expect(page.locator('[data-judging-ui]')).toHaveAttribute('data-remote-version', canary);
+  await checkA11y(page, `judging ${canary}`);
 });
 
 test('an invalid bus event is dropped, never delivered', async ({ page }) => {
