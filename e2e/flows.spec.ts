@@ -312,6 +312,73 @@ test.describe('common flows @flow', () => {
     await expect(page.getByText('participant', { exact: true })).toBeVisible();
   });
 
+  test('CS1 an AI usage criterion is rated only on submissions that used AI', async ({ page }) => {
+    await ready(page);
+    await signIn(page, 'organizer', handle('org'));
+    const slug = handle('ai').replace(/[^a-z0-9-]/g, '');
+    await page.getByLabel('Title').fill('AI Jam');
+    await page.getByLabel('Slug').fill(slug);
+    await page.getByLabel('Theme (hidden until the jam runs)').fill('Tools');
+    await page.getByLabel(/Add an AI usage criterion/).check();
+    await page.getByLabel('Weight of the AI usage criterion').fill('3');
+    await page.getByRole('button', { name: 'Create jam' }).click();
+    await expect(page.getByRole('heading', { name: 'AI Jam' })).toBeVisible();
+    await expect(page.getByText(/AI usage ×3/)).toBeVisible();
+    const org = await page.evaluate(
+      () =>
+        (JSON.parse(sessionStorage.getItem('katajam-session') ?? '{}') as { token: string }).token,
+    );
+    const owner = { token: org, id: '', handle: '' };
+    await advance(page, owner, slug, 'registration');
+    const teams: { name: string; used: boolean; token: string; id: string }[] = [];
+    for (const [name, used] of [
+      ['Robots', true],
+      ['Hands', false],
+    ] as const) {
+      const cap = await token(page, 'participant', handle(name.toLowerCase()));
+      const team = await api<{ id: string }>(
+        page,
+        'POST',
+        `/jams/${slug}/teams`,
+        { name },
+        cap.token,
+      );
+      expect(team.status).toBe(201);
+      teams.push({ name, used, token: cap.token, id: team.data.id });
+    }
+    await advance(page, owner, slug, 'running');
+    for (const t of teams) {
+      const r = await api(
+        page,
+        'PUT',
+        `/jams/${slug}/teams/${t.id}/submission`,
+        {
+          title: `${t.name} game`,
+          buildUrl: 'https://example.test/b',
+          sourceUrl: 'https://example.test/s',
+          aiDeclaration: { used: t.used, tools: t.used ? ['an assistant'] : [] },
+        },
+        t.token,
+      );
+      expect(r.status).toBe(201);
+    }
+    await advance(page, owner, slug, 'submissions_closed');
+    await advance(page, owner, slug, 'judging');
+    await signIn(page, 'judge', handle('judge'));
+    await page.goto(`#/jams/${slug}/judging`);
+    const items = page.getByRole('list', { name: 'Submissions' }).getByRole('listitem');
+    const ai = items.filter({ hasText: 'Robots game' });
+    await ai.getByRole('button', { name: 'Rate Robots game' }).click();
+    await expect(ai.getByText(/AI usage/).first()).toBeVisible();
+    await ai.getByRole('button', { name: 'Save rating' }).click();
+    await expect(ai.getByText('Rating saved for Robots game.')).toBeVisible();
+    const plain = items.filter({ hasText: 'Hands game' });
+    await plain.getByRole('button', { name: 'Rate Hands game' }).click();
+    await expect(plain.getByText(/AI usage/)).toHaveCount(0);
+    await plain.getByRole('button', { name: 'Save rating' }).click();
+    await expect(plain.getByText('Rating saved for Hands game.')).toBeVisible();
+  });
+
   test('accessibility of the main views', async ({ page }) => {
     await ready(page);
     await checkA11y(page, 'jams');

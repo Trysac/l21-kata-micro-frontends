@@ -11,6 +11,7 @@ import {
   Card,
   Loading,
   PageTitle,
+  Checkbox,
   SelectField,
   TextField,
   useAsync,
@@ -81,6 +82,9 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
   const [theme, setTheme] = useState('');
   const [maxTeamSize, setMaxTeamSize] = useState('4');
   const [aiPolicy, setAiPolicy] = useState<Jam['aiPolicy']>('disclosed');
+  // CS1: an extra criterion rated only on submissions that declare AI use.
+  const [aiUsage, setAiUsage] = useState(false);
+  const [aiUsageWeight, setAiUsageWeight] = useState('3');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -106,6 +110,7 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
           { key: 'theme', name: 'Theme', weight: 1 },
         ],
         schedule: DEFAULT_SCHEDULE,
+        ...(aiUsage ? { aiUsageCriterion: { enabled: true, weight: Number(aiUsageWeight) } } : {}),
       },
     });
     setBusy(false);
@@ -159,6 +164,22 @@ function CreateJam({ ctx, onCreated }: { ctx: MountContext; onCreated: () => voi
             { value: 'forbidden', label: 'Forbidden' },
           ]}
         />
+        <Checkbox
+          label="Add an AI usage criterion (rated only on submissions that declare AI use)"
+          checked={aiUsage}
+          disabled={aiPolicy === 'forbidden'}
+          onChange={(e) => setAiUsage(e.target.checked)}
+        />
+        {aiUsage && aiPolicy !== 'forbidden' ? (
+          <TextField
+            label="Weight of the AI usage criterion"
+            type="number"
+            min={1}
+            max={10}
+            value={aiUsageWeight}
+            onChange={(e) => setAiUsageWeight(e.target.value)}
+          />
+        ) : null}
         {error ? <Alert tone="error">{error}</Alert> : null}
         {done ? <Alert tone="success">{done}</Alert> : null}
         <div className="kj-actions">
@@ -226,7 +247,10 @@ function JamPage({ ctx, slug }: { ctx: MountContext; slug: string }) {
           <dt>Judging ends</dt>
           <dd>{j.schedule.judgingEndsAt}</dd>
           <dt>Criteria</dt>
-          <dd>{j.criteria.map((c) => `${c.name} ×${String(c.weight)}`).join(', ')}</dd>
+          <dd>
+            {j.criteria.map((c) => `${c.name} ×${String(c.weight)}`).join(', ')}
+            {j.aiUsageCriterion?.enabled ? ' (AI usage only for submissions that used AI)' : ''}
+          </dd>
         </dl>
       </Card>
       <nav aria-label="Jam sections">
