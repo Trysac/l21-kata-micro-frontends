@@ -1,6 +1,6 @@
 # KataJam micro-frontends — state
 
-Last update: 2026-11-21 (v1.0.0: shell + 5 remotes, control, CS1/2/4/5, reviews applied; private repository)
+Last update: 2026-11-21 (v1.0.1: UI/UX audit, L13 core pinned to its v1.0.0 tag; private repository)
 Phase: E5 — v1.0.0 built and validated; waiting on Miguel for the LCP decision and the deploy
 
 ## Waiting on Miguel

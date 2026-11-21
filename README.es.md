@@ -5,10 +5,14 @@ con Module Federation 2**, y como **SPA modular de React** (el control). Mismas 
 24 flujos de extremo a extremo y mismas capturas de referencia, para que el precio de los
 micro-frontends aparezca en cifras.
 
-[English](README.md) · Licencia MIT · Estado: v1.0.0, repositorio privado · Validación local:
+[English](README.md) · Licencia MIT · Estado: v1.0.1, repositorio privado · Validación local:
 `pnpm run ci` / `pnpm e2e` / `pnpm eval` (sin GitHub Actions)
 
-![Página Platform: versión por remoto, cubeta canary, integridad](docs/img/platform.png)
+![Evaluación con el canary 2.x fijado: estrellas por criterio](docs/img/preview.png)
+
+<img src="docs/img/jam-dark.png" alt="Página de la jam, tema oscuro" width="49%"> <img src="docs/img/platform-dark.png" alt="Página Platform: versión por remoto, cubeta canary, integridad" width="49%">
+
+<img src="docs/img/jam-mobile-light.png" alt="Página de la jam en el móvil, tema claro" width="24%"> <img src="docs/img/judging-mobile-dark.png" alt="Evaluación en el móvil, tema oscuro" width="24%">
 
 ## Qué hace
 

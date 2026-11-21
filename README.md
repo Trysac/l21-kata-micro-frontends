@@ -4,10 +4,14 @@ The same app built twice: as a **shell and five remotes composed at run time wit
 Federation 2**, and as a **modular React SPA** (the control). Same screens, same 24 end-to-end
 flows, same visual baselines, so the price of micro-frontends shows up as numbers.
 
-[Español](README.es.md) · Licence MIT · Status: v1.0.0, private repository · Local gates:
+[Español](README.es.md) · Licence MIT · Status: v1.0.1, private repository · Local gates:
 `pnpm run ci` / `pnpm e2e` / `pnpm eval` (no GitHub Actions)
 
-![Platform page: version per remote, canary bucket, integrity](docs/img/platform.png)
+![Judging with the 2.x canary pinned: five-star ratings per criterion](docs/img/preview.png)
+
+<img src="docs/img/jam-dark.png" alt="Jam page, dark theme" width="49%"> <img src="docs/img/platform-dark.png" alt="Platform page: version per remote, canary bucket, integrity" width="49%">
+
+<img src="docs/img/jam-mobile-light.png" alt="Jam page on a phone, light theme" width="24%"> <img src="docs/img/judging-mobile-dark.png" alt="Judging on a phone, dark theme" width="24%">
 
 ## What it does
 

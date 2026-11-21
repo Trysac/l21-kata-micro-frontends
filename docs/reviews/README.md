@@ -4,6 +4,9 @@ Three independent, read-only reviews ran on 2026-11-21 against commit `684cb28`,
 agent that received the code and the sheet, not the author's conclusions. Fixes landed in
 `26db2d8`; every figure in the README was regenerated afterwards.
 
+UI/UX audit, 2026-11-21 (v1.0.1): [ux-audit-2026-11-21.md](ux-audit-2026-11-21.md): 0 high, 6 medium, 4
+low; 8 fixed, 2 low left with reasons.
+
 | Review                                       | Findings              | Fixed | Accepted / documented |
 | -------------------------------------------- | --------------------- | ----- | --------------------- |
 | [Code](code.md)                              | 13 + 2 notes          | 12    | 3                     |

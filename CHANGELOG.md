@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.1 — 2026-11-21
+
+UI/UX audit ([report](docs/reviews/ux-audit-2026-11-21.md)) and L13 core on its release tag.
+
+- The L13 core is pinned to L13 `v1.0.0` (62d6838) instead of the untagged commit `00e684a`:
+  `l13-sw.js` rebuilt from the tag, `PROVENANCE.json` updated; the demo seed is unchanged.
+- Jam page: readable dates and AI policy, section links as buttons (the list bullets overlapped
+  them); jams page lead text.
+- Judging 2.x: five-star control with the value beside each criterion.
+- No layout shift when a remote mounts; 44 px targets in the frame; one-row navigation on phones;
+  fields fit their cards.
+- README captures and Hub cover and gallery in `portfolio.yaml`.
+
 ## 1.0.0 — 2026-11-21
 
 - Shell (React 19) and five remotes (jams, teams, submissions, judging, Svelte leaderboard)
