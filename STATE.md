@@ -1,18 +1,17 @@
 # KataJam micro-frontends — state
 
-Last update: 2026-11-21 (v1.0.1: UI/UX audit, L13 core pinned to its v1.0.0 tag; private repository)
-Phase: E5 — v1.0.0 built and validated; waiting on Miguel for the LCP decision and the deploy
+Last update: 2026-11-22 (v1.0.2: demo live at https://mfe.josemiguelgomez.dev; private repository)
+Phase: E5 — v1.0.0 built and validated; demo live; waiting on Miguel for the LCP decision
 
 ## Waiting on Miguel
 - Accept or fund the cold-visit LCP miss, ADR-0012 (since 2026-11-21; ref odd/tasks/e2-e4-composition.md T6)
-- Cloudflare token + domain to deploy (since 2026-11-21; ref odd/tasks/e5-release.md T9)
 - Repository visibility (stays private by rule) (since 2026-11-21; ref docs/handoff/miguel-checklist.md)
 
 ## Blocked
 none
 
 ## Next step
-- Miguel: docs/handoff/miguel-checklist.md (LCP decision first, then deploy).
+- Miguel: docs/handoff/miguel-checklist.md (LCP decision; the deploy is done).
 
 ## Blocks
 | Block | Content | Status | Verify |

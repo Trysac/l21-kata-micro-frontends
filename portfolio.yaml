@@ -12,7 +12,7 @@ period: { start: '2026-11', end: '2026-11' }
 role: Architect and sole engineer
 stack: [react, svelte, module-federation, rsbuild, typescript, playwright, service-worker]
 links:
-  demo: null # set after the first deploy
+  demo: https://mfe.josemiguelgomez.dev
   video: null
   caseStudy: hub
 problem: >-

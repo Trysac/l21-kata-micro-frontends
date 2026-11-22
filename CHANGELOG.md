@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2 — 2026-11-22
+
+- Public demo on Cloudflare Pages: https://mfe.josemiguelgomez.dev (`pnpm build` output: shell, remotes, registry and the
+  L13 core in a service worker; no server). `portfolio.yaml` `links.demo` points to it.
+
 ## 1.0.1 — 2026-11-21
 
 UI/UX audit ([report](docs/reviews/ux-audit-2026-11-21.md)) and L13 core on its release tag.
