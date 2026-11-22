@@ -47,6 +47,13 @@ for (const page of pages) {
     for (const m of r.messages) problems.push(`${rel(page)}:${m.line} ${m.ruleId} ${m.message}`);
   if (!/<meta http-equiv="Content-Security-Policy" content="default-src 'self'/.test(html))
     problems.push(`${rel(page)}: missing CSP meta`);
+  // Cloudflare Web Analytics (cookieless): Pages injects its beacon, so the CSP allows its script and report hosts.
+  if (
+    !/script-src 'self' https:\/\/static\.cloudflareinsights\.com;[^"]*connect-src 'self' https:\/\/cloudflareinsights\.com;/.test(
+      html,
+    )
+  )
+    problems.push(`${rel(page)}: CSP does not allow Cloudflare Web Analytics`);
   for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     const src = /src="([^"]+)"/.exec(attrs ?? '')?.[1];
     if (!src && body?.trim()) problems.push(`${rel(page)}: inline script`);

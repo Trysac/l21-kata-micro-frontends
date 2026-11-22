@@ -16,13 +16,17 @@ import { pluginModuleFederation } from '@module-federation/rsbuild-plugin';
 
 export const ROOT = join(import.meta.dirname, '..');
 
-/** Page CSP (L21 §8): scripts, styles and data only from this origin; no eval, no inline code. */
+/**
+ * Page CSP (L21 §8): scripts, styles and data only from this origin; no eval, no inline code.
+ * The one exception is Cloudflare Web Analytics (cookieless): the beacon script that Cloudflare
+ * Pages injects and the endpoint it reports to.
+ */
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
   "style-src 'self'",
   "img-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "worker-src 'self'",
   "font-src 'self'",
   "object-src 'none'",

@@ -39,3 +39,4 @@
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T13:05:22-05:00","branch":"pin-l13-v1.0.0","sha":"20f4cbc","target":"ci","conclusion":"success","minutes":1.06,"failed_step":null,"tests_total":68,"tests_failed":0}
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T13:07:52-05:00","branch":"pin-l13-v1.0.0","sha":"20f4cbc","target":"e2e","conclusion":"success","minutes":2.48,"failed_step":null,"tests_total":66,"tests_failed":0}
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T13:11:20-05:00","branch":"pin-l13-v1.0.0","sha":"7ab79d6","target":"ci","conclusion":"success","minutes":1.06,"failed_step":null,"tests_total":68,"tests_failed":0}
+{"schema":"devlog.v1","type":"ci","at":"2026-11-22T04:14:04-05:00","branch":"main","sha":"e071a3e","target":"ci","conclusion":"failure","minutes":1.16,"failed_step":"manifest","tests_total":68,"tests_failed":0}

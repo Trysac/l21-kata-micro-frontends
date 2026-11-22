@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-11-22
+
+- The page CSP (`tools/rsbuild-remote.ts`, written to every meta and to `dist/_headers`) allows Cloudflare Web Analytics, the
+  cookieless beacon that Cloudflare Pages injects into every page: `script-src` adds `https://static.cloudflareinsights.com`
+  and `connect-src` adds `https://cloudflareinsights.com`. Nothing else is loosened; `scripts/check-dist.ts` pins both hosts.
+
 ## 1.0.2 — 2026-11-22
 
 - Public demo on Cloudflare Pages: https://mfe.josemiguelgomez.dev (`pnpm build` output: shell, remotes, registry and the

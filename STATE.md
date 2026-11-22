@@ -1,6 +1,6 @@
 # KataJam micro-frontends — state
 
-Last update: 2026-11-22 (v1.0.2: demo live at https://mfe.josemiguelgomez.dev; private repository)
+Last update: 2026-11-22 (v1.0.3: demo CSP allows Cloudflare Web Analytics; v1.0.2: demo live at https://mfe.josemiguelgomez.dev; private repository)
 Phase: E5 — v1.0.0 built and validated; demo live; waiting on Miguel for the LCP decision
 
 ## Waiting on Miguel
